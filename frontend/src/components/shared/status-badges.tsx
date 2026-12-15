@@ -2,26 +2,44 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { KnowledgeArticle, TicketPriority, TicketStatus, UserRole } from "@/types/domain";
 
-const STATUS_STYLES: Record<TicketStatus, string> = {
-  Open: "border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300",
-  Assigned: "border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-300",
-  "In Progress": "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  "Waiting for Employee": "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  Resolved: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  Closed: "border-border bg-muted text-muted-foreground",
+const STATUS_STYLES: Record<TicketStatus, { pill: string; dot: string }> = {
+  Open: {
+    pill: "border-transparent bg-blue-950/60 text-blue-200 dark:bg-[#172554] dark:text-[#BFDBFE] light:bg-blue-100",
+    dot: "bg-[#60A5FA]",
+  },
+  Assigned: {
+    pill: "border-transparent bg-slate-800/80 text-slate-200 dark:bg-[#1E293B] dark:text-[#B9C7E0]",
+    dot: "bg-[#B9C7E0]",
+  },
+  "In Progress": {
+    pill: "border-transparent bg-amber-950/70 text-amber-200 dark:bg-[#422006] dark:text-[#FDE68A]",
+    dot: "bg-[#FBBF24]",
+  },
+  "Waiting for Employee": {
+    pill: "border-transparent bg-orange-950/70 text-orange-200 dark:bg-[#7C2D12] dark:text-[#FFEDD5]",
+    dot: "bg-[#FF8A5B]",
+  },
+  Resolved: {
+    pill: "border-transparent bg-emerald-950/70 text-emerald-200 dark:bg-[#0B3B24] dark:text-[#86EFAC]",
+    dot: "bg-[#34D399]",
+  },
+  Closed: {
+    pill: "border-border bg-muted text-muted-foreground",
+    dot: "bg-muted-foreground",
+  },
 };
 
 const PRIORITY_STYLES: Record<TicketPriority, string> = {
-  Low: "border-border bg-muted text-muted-foreground",
-  Medium: "border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300",
-  High: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  Critical: "border-destructive/40 bg-destructive/10 text-destructive",
+  Low: "border-transparent bg-[#172554]/80 text-[#BFDBFE]",
+  Medium: "border-transparent bg-[#422006]/85 text-[#FDE68A]",
+  High: "border-transparent bg-[#7C2D12]/85 text-[#FFEDD5]",
+  Critical: "border-transparent bg-[#7F1D1D] text-[#FECACA]",
 };
 
 const DOC_STATUS_STYLES: Record<KnowledgeArticle["indexingStatus"], string> = {
-  Indexed: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  Processing: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  Failed: "border-destructive/40 bg-destructive/10 text-destructive",
+  Indexed: "border-transparent bg-[#0B3B24] text-[#86EFAC]",
+  Processing: "border-transparent bg-[#422006] text-[#FDE68A]",
+  Failed: "border-transparent bg-[#7F1D1D] text-[#FECACA]",
 };
 
 const ROLE_LABELS: Record<UserRole, string> = {
@@ -31,16 +49,18 @@ const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 export function TicketStatusBadge({ status }: { status: TicketStatus }) {
+  const style = STATUS_STYLES[status];
   return (
-    <Badge variant="outline" className={cn("font-medium", STATUS_STYLES[status])}>
-      {status}
+    <Badge variant="outline" className={cn("gap-1.5 rounded-sm font-medium", style.pill)}>
+      <span className={cn("size-1.5 rounded-full", style.dot)} aria-hidden="true" />
+      <span>{status}</span>
     </Badge>
   );
 }
 
 export function TicketPriorityBadge({ priority }: { priority: TicketPriority }) {
   return (
-    <Badge variant="outline" className={cn("font-medium", PRIORITY_STYLES[priority])}>
+    <Badge variant="outline" className={cn("rounded-sm font-medium", PRIORITY_STYLES[priority])}>
       {priority}
     </Badge>
   );
@@ -48,15 +68,21 @@ export function TicketPriorityBadge({ priority }: { priority: TicketPriority }) 
 
 export function DocumentStatusBadge({ status }: { status: KnowledgeArticle["indexingStatus"] }) {
   return (
-    <Badge variant="outline" className={cn("font-medium", DOC_STATUS_STYLES[status])}>
+    <Badge variant="outline" className={cn("rounded-sm font-medium", DOC_STATUS_STYLES[status])}>
       {status}
     </Badge>
   );
 }
 
 export function RoleBadge({ role }: { role: UserRole }) {
+  const roleClass =
+    role === "admin"
+      ? "border-transparent bg-coral-container text-coral-container-foreground"
+      : role === "support"
+        ? "border-transparent bg-[#172554] text-[#BFDBFE]"
+        : "border-border bg-surface-container text-foreground";
   return (
-    <Badge variant="secondary" className="font-medium">
+    <Badge variant="outline" className={cn("rounded-sm font-medium", roleClass)}>
       {ROLE_LABELS[role]}
     </Badge>
   );

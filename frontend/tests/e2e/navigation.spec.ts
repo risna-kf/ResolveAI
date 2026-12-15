@@ -25,14 +25,14 @@ test.describe("ResolveAI portal navigation and core workflows", () => {
 
     await page
       .getByRole("navigation", { name: "Portal switcher" })
-      .getByRole("link", { name: "IT Support" })
+      .getByRole("link", { name: "Support", exact: true })
       .click();
     await expect(page).toHaveURL(/\/support$/);
     await expect(page.getByRole("heading", { name: "Support Operations Dashboard" })).toBeVisible();
 
     await page
       .getByRole("navigation", { name: "Portal switcher" })
-      .getByRole("link", { name: "Admin" })
+      .getByRole("link", { name: "Admin", exact: true })
       .click();
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByRole("heading", { name: "Enterprise Overview" })).toBeVisible();
@@ -41,7 +41,7 @@ test.describe("ResolveAI portal navigation and core workflows", () => {
     await expect(page).toHaveURL(/\/admin\/evaluation$/);
     await expect(page.getByText("Retrieval Recall@5").first()).toBeVisible();
 
-    await page.getByRole("link", { name: "Sign Out" }).click();
+    await page.getByRole("link", { name: "Sign Out", exact: true }).click();
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByRole("heading", { name: /Sign in to ResolveAI/i })).toBeVisible();
   });

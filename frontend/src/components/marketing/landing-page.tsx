@@ -4,8 +4,9 @@ import {
   ArrowRight,
   BarChart3,
   Bot,
-  CheckCircle2,
   Database,
+  Eye,
+  EyeOff,
   FileSearch,
   GitBranch,
   Headset,
@@ -14,53 +15,52 @@ import {
   ShieldCheck,
   Sparkles,
   Ticket,
+  User,
   Workflow,
+  Zap,
 } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { ThemeControls } from "@/components/layout/theme-controls";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+
+const ROLE_TARGETS = [
+  { key: "employee", label: "Employee", href: "/employee" },
+  { key: "support", label: "Support", href: "/support" },
+  { key: "admin", label: "Admin", href: "/admin" },
+] as const;
 
 const FEATURE_CARDS = [
   {
     title: "Intelligent AI Assistance",
     description: "Receive contextual, step-by-step technical troubleshooting.",
     icon: Bot,
-    span: "md:col-span-2",
   },
   {
     title: "Multimodal Intelligence",
     description: "Analyse screenshots and understand technical error messages.",
     icon: ImageIcon,
-    span: "md:col-span-1",
   },
   {
     title: "Enterprise Knowledge",
     description: "Retrieve accurate information from authorised organisational documents.",
     icon: FileSearch,
-    span: "md:col-span-1",
   },
   {
     title: "Agentic Automation",
     description: "Automate support workflows through controlled AI agents.",
     icon: Workflow,
-    span: "md:col-span-2",
   },
   {
     title: "Smart Ticketing",
     description: "Classify, prioritise, assign and track support requests.",
     icon: Ticket,
-    span: "md:col-span-1",
   },
   {
     title: "AI Performance Insights",
     description: "Monitor support effectiveness and AI response reliability.",
     icon: BarChart3,
-    span: "md:col-span-2",
   },
 ];
 
@@ -68,101 +68,66 @@ const WORKFLOW_STEPS = [
   {
     step: "01",
     title: "Report",
-    description: "Employees describe issues or upload error screenshots in the AI assistant.",
+    description: "Employees describe issues or attach error screenshots in the AI assistant.",
   },
   {
     step: "02",
     title: "Analyse",
-    description: "Gemini and pgvector retrieve authorised internal IT documentation.",
+    description: "Gemini multimodal and pgvector search authorised enterprise IT manuals.",
   },
   {
     step: "03",
     title: "Troubleshoot",
-    description: "Grounded step-by-step fixes guide self-service resolution with cited sources.",
+    description: "Grounded step-by-step troubleshooting guides self-service resolution.",
   },
   {
     step: "04",
     title: "Resolve or Escalate",
-    description: "With user approval, LangGraph prepares a structured ticket for IT Support.",
+    description: "With user approval, LangGraph creates a structured support ticket.",
   },
 ];
 
-const SHOWCASE_PORTALS = {
-  employee: {
-    label: "Employee Workspace",
-    href: "/employee",
-    summary:
-      "Simple self-service portal with personal ticket overview, three-panel AI assistant, knowledge search, and notifications.",
-    highlights: [
-      "Personal ticket KPIs (Total, Open, In progress, Resolved)",
-      "Three-panel AI assistant with screenshot upload and source citations",
-      "Human-in-the-loop approval before creating a support ticket",
-    ],
-  },
-  support: {
-    label: "IT Support Workspace",
-    href: "/support",
-    summary:
-      "Operational queue built for engineers to triage incidents, inspect AI summaries, record internal notes, and resolve tickets.",
-    highlights: [
-      "Priority ticket queue with SLA health and workload charts",
-      "AI-generated issue summary and prior troubleshooting history",
-      "Engineer-only internal notes and 6-stage lifecycle controls",
-    ],
-  },
-  admin: {
-    label: "Administrator Workspace",
-    href: "/admin",
-    summary:
-      "Governance portal for managing RBAC users, RAG knowledge indexing, LangGraph workflows, AI evaluation targets, and audit logs.",
-    highlights: [
-      "RAG document management with chunk status and indexing controls",
-      "Dedicated AI Evaluation Centre (Recall@5, citation correctness, macro-F1)",
-      "Read-only LangGraph workflow trace and system audit log explorer",
-    ],
-  },
-};
-
 export function LandingPage() {
-  const [activeShowcase, setActiveShowcase] = useState<keyof typeof SHOWCASE_PORTALS>("employee");
-  const currentShowcase = SHOWCASE_PORTALS[activeShowcase];
+  const [selectedRole, setSelectedRole] = useState<(typeof ROLE_TARGETS)[number]>(ROLE_TARGETS[0]);
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Sparkles className="size-4" />
+    <div className="flex min-h-screen flex-col bg-surface text-foreground">
+      {/* Top Site Navigation matching Stitch zip4 */}
+      <header className="sticky top-0 z-30 border-b border-border bg-surface-lowest/95 px-6 py-4 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex size-8 items-center justify-center rounded-sm bg-primary text-primary-foreground">
+              <Zap className="size-[18px]" />
             </span>
-            <span>ResolveAI</span>
-          </Link>
+            <span className="font-heading text-base font-semibold tracking-tight">ResolveAI</span>
+            <span className="hidden rounded-sm border border-border bg-surface-low px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline-block">
+              Enterprise
+            </span>
+          </div>
 
-          <nav
-            aria-label="Landing navigation"
-            className="hidden items-center gap-6 text-sm md:flex"
-          >
+          <nav aria-label="Site navigation" className="hidden items-center gap-6 md:flex">
             <a
-              href="#top"
-              className="text-muted-foreground transition-colors hover:text-foreground"
+              href="#portals"
+              className="text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
-              Home
+              Portals
             </a>
             <a
               href="#features"
-              className="text-muted-foreground transition-colors hover:text-foreground"
+              className="text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               Features
             </a>
             <a
               href="#how-it-works"
-              className="text-muted-foreground transition-colors hover:text-foreground"
+              className="text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               How It Works
             </a>
             <a
               href="#technology"
-              className="text-muted-foreground transition-colors hover:text-foreground"
+              className="text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               Technology
             </a>
@@ -170,373 +135,359 @@ export function LandingPage() {
 
           <div className="flex items-center gap-2">
             <ThemeControls />
-            <Link href="/login" className={buttonVariants({ variant: "default", size: "sm" })}>
-              Sign In
+            <Link
+              href="/employee/assistant"
+              className="inline-flex items-center gap-1.5 rounded-sm bg-coral px-3.5 py-2 text-[13px] font-semibold text-coral-foreground transition-opacity hover:opacity-90"
+            >
+              <Bot className="size-[18px]" />
+              <span>Explore Demo</span>
             </Link>
           </div>
         </div>
       </header>
 
-      <main id="top" className="flex-1">
-        {/* Hero Section */}
-        <section className="relative overflow-hidden border-b bg-gradient-to-b from-indigo-500/8 via-background to-background">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-24">
+      {/* Hero + Embedded Enterprise Sign-In Card matching Stitch zip4 */}
+      <section className="relative overflow-hidden border-b border-border bg-[radial-gradient(ellipse_at_top_left,_rgba(255,138,91,0.12),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(185,199,224,0.12),_transparent_55%)]">
+        <div className="mx-auto max-w-[1280px] px-6 py-12 lg:py-16">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+            {/* Left 7 Cols */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35 }}
-              className="space-y-6 lg:col-span-6"
+              transition={{ duration: 0.3 }}
+              className="flex flex-col gap-6 lg:col-span-7"
             >
-              <Badge
-                variant="outline"
-                className="border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300"
-              >
-                NEXT-GENERATION ENTERPRISE IT SUPPORT
-              </Badge>
-              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+              <div className="inline-flex items-center gap-2 self-start rounded-sm border border-border bg-surface-lowest/90 px-2.5 py-1">
+                <span className="size-2 rounded-full bg-coral" aria-hidden="true" />
+                <span className="text-[11px] font-semibold uppercase tracking-wider">
+                  Next-Generation Enterprise IT Support
+                </span>
+              </div>
+
+              <h1 className="max-w-2xl font-heading text-3xl font-bold tracking-tight text-balance sm:text-[40px] sm:leading-[48px]">
                 Intelligent IT Support. Reimagined with AI.
               </h1>
-              <p className="max-w-xl text-base text-muted-foreground sm:text-lg">
+
+              <p className="max-w-xl text-[15px] leading-relaxed text-muted-foreground">
                 Resolve technical issues faster with AI-powered troubleshooting, enterprise
                 knowledge retrieval and intelligent workflow automation.
               </p>
-              <div className="flex flex-wrap gap-3">
-                <Link href="/login" className={buttonVariants({ size: "lg" })}>
-                  <span>Access Workspace</span>
-                  <ArrowRight className="size-4" />
-                </Link>
-                <Link
-                  href="/employee/assistant"
-                  className={buttonVariants({ variant: "outline", size: "lg" })}
-                >
-                  Explore Demo
-                </Link>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Single-organisation enterprise scope • Three role-based portals (Employee, IT
-                Support, Administrator)
-              </p>
-            </motion.div>
 
-            {/* AI Product Preview Mockup */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.1 }}
-              className="lg:col-span-6"
-            >
-              <Card className="border-indigo-500/25 shadow-lg">
-                <CardHeader className="border-b bg-muted/40 py-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="size-2.5 rounded-full bg-emerald-500" />
-                      <span className="text-sm font-medium">ResolveAI Assistant — Online</span>
-                    </div>
-                    <Badge variant="secondary" className="text-[11px]">
-                      Illustrative Preview
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4 pt-5">
-                  <div className="ml-auto max-w-[85%] rounded-xl bg-primary px-4 py-2.5 text-sm text-primary-foreground">
-                    <p className="mb-1 text-[11px] font-medium opacity-80">Employee</p>
-                    <p>I can&apos;t connect to the company VPN.</p>
-                  </div>
-
-                  <div className="space-y-3 rounded-xl border bg-muted/40 p-4 text-sm">
-                    <div className="flex items-center gap-2 text-xs font-medium text-indigo-600 dark:text-indigo-300">
-                      <Sparkles className="size-3.5" />
-                      <span>Searching authorised knowledge base</span>
-                    </div>
-                    <p>
-                      I&apos;ve found a relevant troubleshooting guide in your organisation&apos;s
-                      knowledge base.
-                    </p>
-                    <ul className="space-y-1 text-xs text-muted-foreground">
-                      <li>• Verify active internet connectivity and restart the VPN client.</li>
-                      <li>• Confirm approved gateway settings and UDP ports 500/4500.</li>
-                    </ul>
-                    <div className="flex items-center justify-between rounded-lg border bg-background px-3 py-2 text-xs">
-                      <span className="font-medium">Source: VPN Troubleshooting Guide</span>
-                      <Badge variant="outline">Enterprise RAG</Badge>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Problem Statement */}
-        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-          <div className="grid gap-6 rounded-2xl border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
-            <div className="space-y-2 lg:col-span-5">
-              <Badge variant="outline">Why ResolveAI</Badge>
-              <h2 className="text-2xl font-semibold tracking-tight">
-                Traditional IT helpdesks slow down both employees and engineers.
-              </h2>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-              <div className="rounded-xl border bg-muted/30 p-4">
-                <p className="text-sm font-medium">Repeated Level-1 Bottlenecks</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  VPN, SSO, and printer issues fill engineering queues even when documented answers
-                  already exist.
-                </p>
-              </div>
-              <div className="rounded-xl border bg-muted/30 p-4">
-                <p className="text-sm font-medium">Uncontrolled Chatbot Risks</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Generic chatbots hallucinate steps and lack approval gates or evaluation metrics.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Six Feature Bento Grid */}
-        <section id="features" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <div className="mb-8 max-w-2xl space-y-2">
-            <Badge variant="outline">Platform Capabilities</Badge>
-            <h2 className="text-3xl font-semibold tracking-tight">
-              Built for grounded troubleshooting and controlled automation
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Every capability connects an approachable employee experience with operational rigor
-              for IT Support and Administrators.
-            </p>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            {FEATURE_CARDS.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <Card
-                  key={feature.title}
-                  className={cn("transition-shadow hover:shadow-md", feature.span)}
-                >
-                  <CardHeader className="space-y-3">
-                    <span className="flex size-10 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
-                      <Icon className="size-5" />
-                    </span>
-                    <CardTitle>{feature.title}</CardTitle>
-                    <CardDescription>{feature.description}</CardDescription>
-                  </CardHeader>
-                </Card>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* How It Works */}
-        <section id="how-it-works" className="border-y bg-muted/30 py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="mb-8 max-w-2xl space-y-2">
-              <Badge variant="outline">How It Works</Badge>
-              <h2 className="text-3xl font-semibold tracking-tight">
-                From technical issue to verified resolution
-              </h2>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {WORKFLOW_STEPS.map((item) => (
-                <Card key={item.step}>
-                  <CardHeader className="space-y-2">
-                    <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-300">
-                      STEP {item.step}
-                    </span>
-                    <CardTitle className="text-lg">{item.title}</CardTitle>
-                    <CardDescription>{item.description}</CardDescription>
-                  </CardHeader>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Product Showcase */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="space-y-2">
-              <Badge variant="outline">Role-Based Portals</Badge>
-              <h2 className="text-3xl font-semibold tracking-tight">
-                One platform, three dedicated workspaces
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {(Object.keys(SHOWCASE_PORTALS) as Array<keyof typeof SHOWCASE_PORTALS>).map(
-                (key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setActiveShowcase(key)}
-                    className={buttonVariants({
-                      variant: activeShowcase === key ? "default" : "outline",
-                      size: "sm",
-                    })}
-                  >
-                    {SHOWCASE_PORTALS[key].label.replace(" Workspace", "")}
-                  </button>
-                )
-              )}
-            </div>
-          </div>
-
-          <Card>
-            <CardContent className="grid gap-6 pt-6 lg:grid-cols-12 lg:items-center">
-              <div className="space-y-4 lg:col-span-7">
-                <CardTitle className="text-2xl">{currentShowcase.label}</CardTitle>
-                <p className="text-sm text-muted-foreground">{currentShowcase.summary}</p>
-                <ul className="space-y-2">
-                  {currentShowcase.highlights.map((point) => (
-                    <li key={point} className="flex items-start gap-2 text-sm">
-                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-500" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={currentShowcase.href}
-                  className={buttonVariants({ variant: "default" })}
-                >
-                  <span>Preview {currentShowcase.label}</span>
-                  <ArrowRight className="size-4" />
-                </Link>
-              </div>
-
-              <div className="grid gap-3 rounded-xl border bg-muted/40 p-5 lg:col-span-5">
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Portal Route</span>
-                  <code className="rounded bg-background px-2 py-0.5 font-mono">
-                    {currentShowcase.href}
-                  </code>
-                </div>
-                <div className="rounded-lg border bg-background p-4">
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <Headset className="size-4 text-indigo-500" />
-                    <span>Shared Next.js Design System</span>
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Reuses centralized navigation, Zod validation schemas, and FastAPI client
-                    contracts across roles.
+              {/* Architectural Proof Strip (zero fabricated metrics per Master Guide) */}
+              <div className="grid max-w-xl grid-cols-3 gap-3 pt-1">
+                <div className="rounded-md border border-border bg-surface-lowest/90 p-3.5">
+                  <p className="font-heading text-lg font-semibold text-coral tabular-nums">
+                    3 Portals
                   </p>
+                  <p className="text-xs text-muted-foreground">Role-based scope</p>
+                </div>
+                <div className="rounded-md border border-border bg-surface-lowest/90 p-3.5">
+                  <p className="font-heading text-lg font-semibold text-emerald-400">RAG Cited</p>
+                  <p className="text-xs text-muted-foreground">Authorised docs</p>
+                </div>
+                <div className="rounded-md border border-border bg-surface-lowest/90 p-3.5">
+                  <p className="font-heading text-lg font-semibold">Approved</p>
+                  <p className="text-xs text-muted-foreground">Human-in-the-loop</p>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        </section>
 
-        {/* AI Architecture & Security */}
-        <section id="technology" className="border-t bg-muted/20 py-16">
-          <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-2">
-            <Card>
-              <CardHeader className="space-y-2">
-                <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-300">
-                  <Database className="size-4" />
-                  <span className="text-xs font-semibold uppercase tracking-wide">
-                    AI &amp; Backend Architecture
+              {/* AI Product Preview Mini-Card (Master Guide Section 03 p. 6) */}
+              <div className="max-w-xl rounded-md border border-border bg-surface-lowest p-4">
+                <div className="mb-2 flex items-center justify-between text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-semibold">
+                    <Sparkles className="size-3.5 text-coral" />
+                    <span>ResolveAI Assistant — Online (Preview)</span>
+                  </span>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    VPN Troubleshooting Guide
                   </span>
                 </div>
-                <CardTitle>Gemini, Enterprise RAG &amp; LangGraph</CardTitle>
-                <CardDescription>
-                  Sensitive AI keys, vector retrieval, and business rules stay on the FastAPI
-                  server.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
-                <div className="rounded-lg border bg-background p-3">
-                  <p className="font-medium text-foreground">Gemini Multimodal</p>
-                  <p className="mt-1 text-xs">Analyses error messages and uploaded screenshots.</p>
-                </div>
-                <div className="rounded-lg border bg-background p-3">
-                  <p className="font-medium text-foreground">pgvector RAG</p>
-                  <p className="mt-1 text-xs">Grounds replies in authorised internal documents.</p>
-                </div>
-                <div className="rounded-lg border bg-background p-3">
-                  <p className="font-medium text-foreground">LangGraph Orchestration</p>
-                  <p className="mt-1 text-xs">Enforces human approval before ticket creation.</p>
-                </div>
-                <div className="rounded-lg border bg-background p-3">
-                  <p className="font-medium text-foreground">Evaluation Harness</p>
-                  <p className="mt-1 text-xs">Tracks Recall@5, citation accuracy, and macro-F1.</p>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="space-y-2">
-                <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
-                  <ShieldCheck className="size-4" />
-                  <span className="text-xs font-semibold uppercase tracking-wide">
-                    Enterprise Security
-                  </span>
-                </div>
-                <CardTitle>RBAC, Approval Gates &amp; Auditing</CardTitle>
-                <CardDescription>
-                  Designed for a single organisation with strict server-side permission boundaries.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm text-muted-foreground">
-                <div className="flex items-start gap-2.5 rounded-lg border bg-background p-3">
-                  <Lock className="mt-0.5 size-4 shrink-0 text-indigo-500" />
-                  <div>
-                    <p className="font-medium text-foreground">Invitation-Only Role Model</p>
-                    <p className="text-xs">
-                      Employees cannot self-register as IT Support or Administrators.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-2.5 rounded-lg border bg-background p-3">
-                  <GitBranch className="mt-0.5 size-4 shrink-0 text-emerald-500" />
-                  <div>
-                    <p className="font-medium text-foreground">Human-in-the-Loop Approvals</p>
-                    <p className="text-xs">
-                      AI drafts ticket payloads and waits for explicit confirmation before
-                      execution.
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </section>
-
-        {/* Final CTA */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <Card className="border-indigo-500/30 bg-gradient-to-r from-indigo-500/10 via-violet-500/10 to-emerald-500/10">
-            <CardContent className="flex flex-col items-start justify-between gap-6 py-10 sm:flex-row sm:items-center">
-              <div className="space-y-2">
-                <h2 className="text-2xl font-semibold tracking-tight">
-                  Ready to explore the ResolveAI workspaces?
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  Preview the Employee, IT Support Engineer, and Administrator portals using
-                  illustrative demonstration workflows.
+                <p className="text-xs text-muted-foreground">
+                  <strong className="text-foreground">Employee:</strong> I can&apos;t connect to the
+                  company VPN.
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  <strong className="text-coral">ResolveAI:</strong> I&apos;ve found a relevant
+                  troubleshooting guide in your organisation&apos;s knowledge base.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <Link href="/login" className={buttonVariants({ size: "lg" })}>
-                  Access Workspace
-                </Link>
-                <Link
-                  href="/employee/assistant"
-                  className={buttonVariants({ variant: "outline", size: "lg" })}
-                >
-                  Explore Demo
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
-        </section>
-      </main>
+            </motion.div>
 
-      <footer className="border-t py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:px-6">
+            {/* Right 5 Cols: Enterprise Sign-In Card matching Stitch zip4 */}
+            <div className="lg:col-span-5">
+              <div className="flex flex-col gap-4 rounded-md border border-border bg-surface-lowest p-6">
+                <header className="flex flex-col gap-1">
+                  <h2 className="font-heading text-xl font-semibold">Sign in to ResolveAI</h2>
+                  <p className="text-xs text-muted-foreground">
+                    Select a workspace role preview or sign in with your corporate account.
+                  </p>
+                </header>
+
+                {/* Role Selector Tabs */}
+                <div
+                  className="grid grid-cols-3 gap-1 rounded-sm border border-border bg-surface-low p-1"
+                  role="tablist"
+                  aria-label="Select portal role"
+                >
+                  {ROLE_TARGETS.map((role) => {
+                    const active = role.key === selectedRole.key;
+                    return (
+                      <button
+                        key={role.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setSelectedRole(role)}
+                        className={cn(
+                          "rounded-sm px-2 py-1.5 text-center text-[11px] font-semibold transition-colors",
+                          active
+                            ? "border border-border bg-surface-lowest text-foreground"
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        {role.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <form
+                  className="flex flex-col gap-4"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                  }}
+                >
+                  <label className="flex flex-col gap-1">
+                    <span className="text-xs font-medium">Work email</span>
+                    <input
+                      type="email"
+                      defaultValue="alex.rivera@resolveai.demo"
+                      placeholder="you@company.com"
+                      className="w-full rounded-sm border border-border bg-surface-low px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                    />
+                  </label>
+
+                  <label className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium">Password</span>
+                      <Link
+                        href="/forgot-password"
+                        className="text-[11px] font-semibold text-primary hover:underline"
+                      >
+                        Forgot password?
+                      </Link>
+                    </div>
+                    <div className="relative">
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        defaultValue="••••••••••••"
+                        className="w-full rounded-sm border border-border bg-surface-low px-3.5 py-2 pr-9 text-sm text-foreground focus:border-primary focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      >
+                        {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                      </button>
+                    </div>
+                  </label>
+
+                  <Link
+                    href={selectedRole.href}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-primary px-4 py-2.5 text-[13px] font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                  >
+                    <span>Enter {selectedRole.label} workspace</span>
+                    <ArrowRight className="size-[18px]" />
+                  </Link>
+                </form>
+
+                <div className="flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
+                  <span>Protected by Supabase Auth &amp; RBAC</span>
+                  <Link href="/login" className="font-semibold text-primary hover:underline">
+                    Full Sign-In
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3-Portal Overview Strip matching Stitch zip4 */}
+      <section id="portals" className="mx-auto w-full max-w-[1280px] px-6 py-10">
+        <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+          <Link
+            href="/employee"
+            className="flex h-full flex-col justify-between gap-3 rounded-md border border-border bg-surface-lowest p-6 transition-colors hover:border-primary"
+          >
+            <div className="flex flex-col gap-2">
+              <User className="size-[22px] text-coral" />
+              <h3 className="font-heading text-base font-semibold">Employee Portal</h3>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Troubleshoot errors with Gemini AI, upload screenshots, search indexed manuals, and
+                track tickets.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+              <span>Open dashboard</span>
+              <ArrowRight className="size-4" />
+            </span>
+          </Link>
+
+          <Link
+            href="/support"
+            className="flex h-full flex-col justify-between gap-3 rounded-md border border-border bg-surface-lowest p-6 transition-colors hover:border-primary"
+          >
+            <div className="flex flex-col gap-2">
+              <Headset className="size-[22px] text-sky-400" />
+              <h3 className="font-heading text-base font-semibold">IT Support Portal</h3>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Triage escalated queues, monitor SLA status, and review AI-drafted resolution steps.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+              <span>Open queue</span>
+              <ArrowRight className="size-4" />
+            </span>
+          </Link>
+
+          <Link
+            href="/admin"
+            className="flex h-full flex-col justify-between gap-3 rounded-md border border-border bg-surface-lowest p-6 transition-colors hover:border-primary"
+          >
+            <div className="flex flex-col gap-2">
+              <BarChart3 className="size-[22px] text-emerald-400" />
+              <h3 className="font-heading text-base font-semibold">Admin Console</h3>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Inspect RAG retrieval targets, configure AI guardrails, and view system audit logs.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+              <span>Open analytics</span>
+              <ArrowRight className="size-4" />
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      {/* Six Features Bento Grid (Master Guide Section 03 p. 6) */}
+      <section id="features" className="mx-auto w-full max-w-[1280px] px-6 py-10">
+        <div className="mb-6 flex flex-col gap-1">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-coral">
+            Capabilities
+          </span>
+          <h2 className="font-heading text-2xl font-semibold tracking-tight">
+            Built for grounded enterprise IT resolution
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {FEATURE_CARDS.map((card) => {
+            const Icon = card.icon;
+            return (
+              <div
+                key={card.title}
+                className="flex flex-col gap-2 rounded-md border border-border bg-surface-lowest p-5"
+              >
+                <Icon className="size-5 text-coral" />
+                <h3 className="font-heading text-base font-semibold">{card.title}</h3>
+                <p className="text-xs leading-relaxed text-muted-foreground">{card.description}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section id="how-it-works" className="border-y border-border bg-surface-low/60 py-12">
+        <div className="mx-auto max-w-[1280px] px-6">
+          <div className="mb-6 flex flex-col gap-1">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-coral">
+              Workflow
+            </span>
+            <h2 className="font-heading text-2xl font-semibold tracking-tight">How it works</h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {WORKFLOW_STEPS.map((item) => (
+              <div
+                key={item.step}
+                className="rounded-md border border-border bg-surface-lowest p-5"
+              >
+                <span className="font-mono text-xs text-coral">STEP {item.step}</span>
+                <h3 className="mt-1 font-heading text-base font-semibold">{item.title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* AI Architecture & Security (Master Guide Section 03 p. 5) */}
+      <section id="technology" className="mx-auto w-full max-w-[1280px] px-6 py-12">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="rounded-md border border-border bg-surface-lowest p-6">
+            <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
+              <Database className="size-4" />
+              <span>AI Architecture</span>
+            </div>
+            <h3 className="font-heading text-xl font-semibold">
+              Gemini, pgvector RAG &amp; LangGraph
+            </h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              API credentials, vector search, and agent execution stay securely on the FastAPI
+              backend.
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+              <div className="rounded-sm border border-border bg-surface-low p-3">
+                <p className="font-semibold">Gemini Multimodal</p>
+                <p className="mt-0.5 text-muted-foreground">Screenshot &amp; error analysis</p>
+              </div>
+              <div className="rounded-sm border border-border bg-surface-low p-3">
+                <p className="font-semibold">pgvector Search</p>
+                <p className="mt-0.5 text-muted-foreground">Authorised document chunks</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-md border border-border bg-surface-lowest p-6">
+            <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
+              <ShieldCheck className="size-4" />
+              <span>Enterprise Security</span>
+            </div>
+            <h3 className="font-heading text-xl font-semibold">
+              RBAC, Approvals &amp; Audit Trails
+            </h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Single-organisation boundary with invitation-only role assignment and human approval.
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+              <div className="flex items-start gap-2 rounded-sm border border-border bg-surface-low p-3">
+                <Lock className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                <span>Three enforced roles</span>
+              </div>
+              <div className="flex items-start gap-2 rounded-sm border border-border bg-surface-low p-3">
+                <GitBranch className="mt-0.5 size-3.5 shrink-0 text-emerald-400" />
+                <span>Approval before ticket writes</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t border-border bg-surface-lowest px-6 py-6">
+        <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-4 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <p>
             ResolveAI — Agentic AI &amp; Intelligent IT Support Platform (Frontend UI/UX Foundation)
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-5">
+            <Link href="/login" className="hover:text-foreground">
+              Access Workspace
+            </Link>
             <Link href="/employee" className="hover:text-foreground">
               Employee
             </Link>

@@ -1,16 +1,14 @@
 "use client";
 
-import { FileUp, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowRight, FileUp, RefreshCw, Trash2, Workflow } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { IllustrativeBanner } from "@/components/shared/illustrative-banner";
-import { PageHeader } from "@/components/shared/page-header";
 import { DocumentStatusBadge } from "@/components/shared/status-badges";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +19,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DEMO_KNOWLEDGE_ARTICLES } from "@/mocks/resolveai-data";
+import { DEMO_KNOWLEDGE_ARTICLES, DEMO_WORKFLOW_STEPS } from "@/mocks/resolveai-data";
+import { cn } from "@/lib/utils";
 import type { KnowledgeArticle, TicketCategory } from "@/types/domain";
 
 export default function AdminKnowledgePage() {
@@ -73,7 +72,7 @@ export default function AdminKnowledgePage() {
     setDocs((prev) =>
       prev.map((doc) =>
         doc.id === id
-          ? { ...doc, indexingStatus: "Indexed", chunks: 20, details: "20 chunks" }
+          ? { ...doc, indexingStatus: "Indexed", chunks: 24, details: "24 chunks" }
           : doc
       )
     );
@@ -92,95 +91,183 @@ export default function AdminKnowledgePage() {
   };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        badge="Administrator Portal • Enterprise RAG"
-        title="Knowledge Base Management"
-        description="Upload authorised documents (PDF, TXT, Markdown up to 10 MB), monitor chunk indexing, and govern retrieval access."
-        actions={
-          <Button type="button" onClick={() => setUploadOpen(true)}>
-            <FileUp className="size-4" />
-            <span>Upload Document</span>
-          </Button>
-        }
-      />
+    <div className="flex flex-col gap-6">
+      {/* Header matching Stitch zip7 */}
+      <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="font-heading text-[28px] leading-[34px] font-semibold tracking-tight">
+            RAG Knowledge &amp; Agent Workflows
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Manage enterprise vector documents and LangGraph human-approval rules.
+          </p>
+        </div>
 
-      <IllustrativeBanner message="Example document statuses and pgvector indexing pipeline. Removing a document also removes its searchable vector chunks on the backend." />
+        <button
+          type="button"
+          onClick={() => setUploadOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-sm bg-coral px-3.5 py-2 text-[13px] font-semibold text-coral-foreground transition-opacity hover:opacity-90"
+        >
+          <FileUp className="size-4" />
+          <span>Upload document</span>
+        </button>
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Indexed Enterprise Documents</CardTitle>
-          <CardDescription>
-            Supported formats: PDF, TXT, Markdown • Proposed maximum file size: 10 MB
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b text-xs uppercase text-muted-foreground">
-                  <th className="py-2.5 pr-4 font-medium">Document</th>
-                  <th className="py-2.5 pr-4 font-medium">Category</th>
-                  <th className="py-2.5 pr-4 font-medium">Version</th>
-                  <th className="py-2.5 pr-4 font-medium">Status</th>
-                  <th className="py-2.5 pr-4 font-medium">Details</th>
-                  <th className="py-2.5 text-right font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {docs.map((doc) => (
-                  <tr key={doc.id} className="hover:bg-muted/40">
-                    <td className="py-3 pr-4">
+      <IllustrativeBanner message="Example document statuses and pgvector indexing pipeline (Master Guide Section 07.3). Deleting a document also removes its vector chunks on the backend." />
+
+      {/* Document Management Table matching Stitch zip7 */}
+      <section className="flex flex-col gap-2.5">
+        <div className="flex items-center justify-between">
+          <h2 className="font-heading text-base font-semibold">Enterprise RAG documents</h2>
+          <span className="font-mono text-[11px] text-muted-foreground">
+            PDF / TXT / MD • Max 10 MB
+          </span>
+        </div>
+
+        <div className="w-full overflow-x-auto rounded-md border border-border bg-surface-lowest">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-border bg-surface-low text-xs font-medium text-muted-foreground">
+                <th className="px-4 py-2.5">Document</th>
+                <th className="px-4 py-2.5">Category</th>
+                <th className="px-4 py-2.5">Status</th>
+                <th className="px-4 py-2.5">Details</th>
+                <th className="px-4 py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border text-sm">
+              {docs.map((doc) => (
+                <tr key={doc.id} className="transition-colors hover:bg-surface-low">
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/admin/knowledge/${doc.id}`}
+                      className="font-medium hover:text-primary hover:underline"
+                    >
+                      {doc.sourceFile}
+                    </Link>
+                    <p className="text-xs text-muted-foreground">{doc.title}</p>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">{doc.category}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <DocumentStatusBadge status={doc.indexingStatus} />
+                  </td>
+                  <td
+                    className={cn(
+                      "px-4 py-3 font-mono text-[11px] whitespace-nowrap tabular-nums",
+                      doc.indexingStatus === "Failed" ? "text-destructive" : "text-muted-foreground"
+                    )}
+                  >
+                    {doc.details}
+                  </td>
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-2">
                       <Link
                         href={`/admin/knowledge/${doc.id}`}
-                        className="font-medium hover:text-primary hover:underline"
+                        className={buttonVariants({
+                          variant: "outline",
+                          size: "xs",
+                          className: "rounded-sm",
+                        })}
                       >
-                        {doc.sourceFile}
+                        Preview
                       </Link>
-                      <p className="text-xs text-muted-foreground">{doc.title}</p>
-                    </td>
-                    <td className="py-3 pr-4">
-                      <Badge variant="outline">{doc.category}</Badge>
-                    </td>
-                    <td className="py-3 pr-4 text-xs text-muted-foreground">{doc.version}</td>
-                    <td className="py-3 pr-4">
-                      <DocumentStatusBadge status={doc.indexingStatus} />
-                    </td>
-                    <td className="py-3 pr-4 text-xs text-muted-foreground">{doc.details}</td>
-                    <td className="py-3 text-right">
-                      <div className="flex justify-end gap-1.5">
-                        <Link
-                          href={`/admin/knowledge/${doc.id}`}
-                          className={buttonVariants({ variant: "outline", size: "xs" })}
-                        >
-                          Preview
-                        </Link>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="xs"
-                          onClick={() => handleReindex(doc.id)}
-                        >
-                          <RefreshCw className="size-3" />
-                          <span>Reindex</span>
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="xs"
-                          onClick={() => setDocToDelete(doc)}
-                        >
-                          <Trash2 className="size-3" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      <button
+                        type="button"
+                        onClick={() => handleReindex(doc.id)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                      >
+                        <RefreshCw className="size-3" />
+                        <span>{doc.indexingStatus === "Failed" ? "Retry" : "Reindex"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDocToDelete(doc)}
+                        aria-label={`Delete ${doc.sourceFile}`}
+                        className="text-destructive hover:opacity-80"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* 7-Step LangGraph Agent Workflow + AI Configuration Summary matching Stitch zip7 */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <section className="flex flex-col gap-4 rounded-md border border-border bg-surface-lowest p-6 lg:col-span-7">
+          <header className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 font-heading text-base font-semibold">
+                <Workflow className="size-4 text-coral" />
+                <span>LangGraph agent workflow</span>
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Controlled 7-step execution path with mandatory human approval
+              </p>
+            </div>
+            <Link
+              href="/admin/workflows"
+              className="inline-flex items-center gap-1 font-mono text-[11px] text-coral hover:underline"
+            >
+              <span>Execution history</span>
+              <ArrowRight className="size-3" />
+            </Link>
+          </header>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {DEMO_WORKFLOW_STEPS.map((node) => (
+              <div
+                key={node.step}
+                className={cn(
+                  "rounded-sm border bg-surface-low p-3",
+                  node.step === "06" ? "border-coral" : "border-border"
+                )}
+              >
+                <span className="font-mono text-[11px] text-coral">
+                  {node.step} • {node.title.toUpperCase()}
+                </span>
+                <p className="mt-0.5 text-xs">{node.detail}</p>
+              </div>
+            ))}
           </div>
-        </CardContent>
-      </Card>
+        </section>
+
+        <section className="flex flex-col gap-4 rounded-md border border-border bg-surface-lowest p-6 lg:col-span-5">
+          <div className="flex items-center justify-between">
+            <h2 className="font-heading text-base font-semibold">AI configuration</h2>
+            <Link
+              href="/admin/ai-settings"
+              className="text-xs font-semibold text-primary hover:underline"
+            >
+              Edit settings
+            </Link>
+          </div>
+          <div className="flex flex-col divide-y divide-border text-xs">
+            <div className="flex items-center justify-between py-2.5">
+              <span className="text-muted-foreground">Active model</span>
+              <span className="font-mono text-[11px]">gemini-2.5-flash</span>
+            </div>
+            <div className="flex items-center justify-between py-2.5">
+              <span className="text-muted-foreground">Retrieval top-K limit</span>
+              <span className="font-mono text-[11px] tabular-nums">5 chunks</span>
+            </div>
+            <div className="flex items-center justify-between py-2.5">
+              <span className="text-muted-foreground">Ticket write approval</span>
+              <Badge className="rounded-sm bg-[#0B3B24] text-[#86EFAC]">Enforced</Badge>
+            </div>
+            <div className="flex items-center justify-between py-2.5">
+              <span className="text-muted-foreground">API keys</span>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                Server-only (.env)
+              </span>
+            </div>
+          </div>
+        </section>
+      </div>
 
       <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
         <DialogContent>
@@ -204,7 +291,7 @@ export default function AdminKnowledgePage() {
                 id="doc-category"
                 value={uploadCategory}
                 onChange={(e) => setUploadCategory(e.target.value as TicketCategory)}
-                className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm"
+                className="h-8 w-full rounded-sm border border-input bg-surface-low px-2.5 text-sm"
               >
                 <option value="Network">Network</option>
                 <option value="Security">Security</option>

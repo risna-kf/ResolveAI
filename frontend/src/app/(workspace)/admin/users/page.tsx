@@ -6,11 +6,9 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { IllustrativeBanner } from "@/components/shared/illustrative-banner";
-import { PageHeader } from "@/components/shared/page-header";
 import { RoleBadge } from "@/components/shared/status-badges";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +26,7 @@ export default function AdminUsersPage() {
   const [users, setUsers] = useState<OrganizationUser[]>(DEMO_USERS);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<"All" | UserRole>("All");
+  const [statusFilter, setStatusFilter] = useState<"All" | OrganizationUser["status"]>("All");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteName, setInviteName] = useState("");
@@ -41,14 +40,15 @@ export default function AdminUsersPage() {
     const q = search.trim().toLowerCase();
     return users.filter((u) => {
       const matchesRole = roleFilter === "All" || u.role === roleFilter;
+      const matchesStatus = statusFilter === "All" || u.status === statusFilter;
       const matchesQuery =
         !q ||
         u.name.toLowerCase().includes(q) ||
         u.email.toLowerCase().includes(q) ||
         u.department.toLowerCase().includes(q);
-      return matchesRole && matchesQuery;
+      return matchesRole && matchesStatus && matchesQuery;
     });
-  }, [users, search, roleFilter]);
+  }, [users, search, roleFilter, statusFilter]);
 
   const handleInviteSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -88,109 +88,142 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        badge="Administrator Portal"
-        title="Users & Roles"
-        description="Manage organisational accounts, invite users, and assign security roles without accessing passwords."
-        actions={
-          <Button type="button" onClick={() => setInviteOpen(true)}>
-            <Plus className="size-4" />
-            <span>Invite User</span>
-          </Button>
-        }
-      />
+    <div className="flex flex-col gap-6">
+      {/* Header matching Stitch zip8 */}
+      <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="font-heading text-[28px] leading-[34px] font-semibold tracking-tight">
+            Users &amp; Roles
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Manage enterprise invitations, departments, and role-based access control without
+            accessing passwords.
+          </p>
+        </div>
 
-      <IllustrativeBanner message="Administrators assign roles via organisational invitations. Password hashes and auth tokens remain strictly managed by Supabase Auth." />
+        <button
+          type="button"
+          onClick={() => setInviteOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-sm bg-coral px-3.5 py-2 text-[13px] font-semibold text-coral-foreground transition-opacity hover:opacity-90"
+        >
+          <Plus className="size-4" />
+          <span>Invite user</span>
+        </button>
+      </div>
 
-      <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative flex-1">
-            <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search directory by name, email, or department..."
-              className="pl-8"
-            />
-          </div>
+      <IllustrativeBanner message="Administrators invite users and assign security roles. Passwords and auth tokens remain strictly managed by Supabase Auth." />
+
+      {/* Search & Filter Bar matching Stitch zip8 */}
+      <div className="flex flex-col items-stretch justify-between gap-3 rounded-md border border-border bg-surface-lowest p-4 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search directory by name, email, or department..."
+            className="w-full rounded-sm border border-border bg-surface-low py-2 pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+          />
+        </div>
+        <div className="flex items-center gap-2">
           <select
             aria-label="Filter by role"
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value as "All" | UserRole)}
-            className="h-8 rounded-lg border border-input bg-background px-2.5 text-sm"
+            className="rounded-sm border border-border bg-surface-low px-3 py-2 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
           >
-            <option value="All">Role: All</option>
+            <option value="All">All roles</option>
             <option value="employee">Employee</option>
             <option value="support">IT Support</option>
             <option value="admin">Administrator</option>
           </select>
-        </CardHeader>
+          <select
+            aria-label="Filter by status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as "All" | OrganizationUser["status"])}
+            className="rounded-sm border border-border bg-surface-low px-3 py-2 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
+          >
+            <option value="All">All statuses</option>
+            <option value="Active">Active</option>
+            <option value="Invited">Invited</option>
+            <option value="Deactivated">Deactivated</option>
+          </select>
+        </div>
+      </div>
 
-        <CardContent>
-          {filtered.length === 0 ? (
-            <EmptyState
-              title="No matching directory accounts"
-              description="Clear search or role filters to view all users."
-            />
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b text-xs uppercase text-muted-foreground">
-                    <th className="py-2.5 pr-4 font-medium">Name</th>
-                    <th className="py-2.5 pr-4 font-medium">Email</th>
-                    <th className="py-2.5 pr-4 font-medium">Department</th>
-                    <th className="py-2.5 pr-4 font-medium">Assigned Role</th>
-                    <th className="py-2.5 pr-4 font-medium">Status</th>
-                    <th className="py-2.5 text-right font-medium">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {filtered.map((user) => (
-                    <tr key={user.id} className="hover:bg-muted/40">
-                      <td className="py-3 pr-4 font-medium">{user.name}</td>
-                      <td className="py-3 pr-4 text-xs text-muted-foreground">{user.email}</td>
-                      <td className="py-3 pr-4 text-xs">{user.department}</td>
-                      <td className="py-3 pr-4">
-                        <RoleBadge role={user.role} />
-                      </td>
-                      <td className="py-3 pr-4">
-                        <Badge
-                          variant={
-                            user.status === "Active"
-                              ? "secondary"
-                              : user.status === "Invited"
-                                ? "outline"
-                                : "destructive"
-                          }
-                        >
-                          {user.status}
-                        </Badge>
-                      </td>
-                      <td className="py-3 text-right">
-                        {user.status !== "Deactivated" ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="xs"
-                            onClick={() => setTargetUserToDeactivate(user)}
-                          >
-                            <ShieldOff className="size-3" />
-                            <span>Deactivate</span>
-                          </Button>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">Inactive</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      {/* User Directory Table matching Stitch zip8 */}
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No matching directory accounts"
+          description="Clear search or role filters to view all users."
+        />
+      ) : (
+        <div className="w-full overflow-x-auto rounded-md border border-border bg-surface-lowest">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-border bg-surface-low text-xs font-medium text-muted-foreground">
+                <th className="px-4 py-2.5">User</th>
+                <th className="px-4 py-2.5">Department</th>
+                <th className="px-4 py-2.5">Role</th>
+                <th className="px-4 py-2.5">Status</th>
+                <th className="px-4 py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border text-sm">
+              {filtered.map((user) => (
+                <tr key={user.id} className="transition-colors hover:bg-surface-low">
+                  <td className="px-4 py-3">
+                    <p className="font-medium">{user.name}</p>
+                    <p className="font-mono text-[11px] text-muted-foreground">{user.email}</p>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">{user.department}</td>
+                  <td className="px-4 py-3">
+                    <RoleBadge role={user.role} />
+                  </td>
+                  <td className="px-4 py-3">
+                    <Badge
+                      variant="outline"
+                      className={
+                        user.status === "Active"
+                          ? "border-transparent bg-[#0B3B24] text-[#86EFAC]"
+                          : user.status === "Invited"
+                            ? "border-transparent bg-[#422006] text-[#FDE68A]"
+                            : "border-transparent bg-[#7F1D1D] text-[#FECACA]"
+                      }
+                    >
+                      {user.status}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                    {user.status === "Invited" ? (
+                      <button
+                        type="button"
+                        onClick={() => toast.info(`Resent invitation to ${user.email} (preview)`)}
+                        className="text-xs font-semibold text-coral hover:underline"
+                      >
+                        Resend
+                      </button>
+                    ) : user.status !== "Deactivated" ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        className="rounded-sm"
+                        onClick={() => setTargetUserToDeactivate(user)}
+                      >
+                        <ShieldOff className="size-3" />
+                        <span>Deactivate</span>
+                      </Button>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">Inactive</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
         <DialogContent>
@@ -228,7 +261,7 @@ export default function AdminUsersPage() {
                   id="invite-role"
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value as UserRole)}
-                  className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm"
+                  className="h-8 w-full rounded-sm border border-input bg-surface-low px-2.5 text-sm"
                 >
                   <option value="employee">Employee</option>
                   <option value="support">IT Support Engineer</option>
