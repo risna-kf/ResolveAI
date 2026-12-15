@@ -3,6 +3,7 @@
 import { Lock, Sliders } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { IllustrativeBanner } from "@/components/shared/illustrative-banner";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,9 +32,12 @@ export default function AdminAiSettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        badge="Administrator Portal"
         title="AI Configuration"
         description="Configure assistant instructions, model routing, retrieval limits, fallback behaviour, and approval gates."
       />
+
+      <IllustrativeBanner message="Security rule: Gemini API keys and database credentials remain strictly in backend environment variables and are never exposed to the browser." />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-8">

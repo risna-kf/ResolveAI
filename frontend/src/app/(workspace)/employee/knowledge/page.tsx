@@ -1,14 +1,16 @@
+import { IllustrativeBanner } from "@/components/shared/illustrative-banner";
+import { PageHeader } from "@/components/shared/page-header";
 import { KnowledgeBaseView } from "@/features/knowledge/components/knowledge-base-view";
 
 export default function EmployeeKnowledgePage() {
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">IT Help Guides</h1>
-        <p className="text-sm text-muted-foreground">
-          Browse step-by-step troubleshooting guides approved by your IT team.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        badge="Employee Portal • Read-Only"
+        title="Knowledge Base"
+        description="Search and read authorised enterprise IT troubleshooting documentation."
+      />
+      <IllustrativeBanner message="Employees have read-only access to approved organisational knowledge. Document uploads and indexing are governed by Administrators." />
       <KnowledgeBaseView basePath="/employee" />
     </div>
   );

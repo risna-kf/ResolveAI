@@ -1,8 +1,7 @@
-import { ArrowRight, Sliders, Workflow } from "lucide-react";
-import Link from "next/link";
+import { ArrowRight, Workflow } from "lucide-react";
+import { IllustrativeBanner } from "@/components/shared/illustrative-banner";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DEMO_WORKFLOW_RUNS, DEMO_WORKFLOW_STEPS } from "@/mocks/resolveai-data";
 
@@ -10,20 +9,17 @@ export default function AdminWorkflowsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="AI & Workflows"
-        description="Read-only LangGraph escalation pipeline and recent execution history."
-        actions={
-          <Link href="/admin/ai-settings" className={buttonVariants({ variant: "outline" })}>
-            <Sliders className="size-4" />
-            <span>AI Configuration</span>
-          </Link>
-        }
+        badge="Administrator Portal • LangGraph"
+        title="Agent Workflows"
+        description="Read-only visualisation of the controlled LangGraph escalation pipeline and recent execution history."
       />
+
+      <IllustrativeBanner message="Read-only workflow view per specification boundary: tracks tool calls, human approval events, execution status, and error summaries." />
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Workflow className="size-4 text-primary" />
+            <Workflow className="size-4 text-indigo-500" />
             <span>Controlled LangGraph Escalation Path</span>
           </CardTitle>
           <CardDescription>
@@ -34,7 +30,7 @@ export default function AdminWorkflowsPage() {
         <CardContent>
           <div className="grid gap-3 md:grid-cols-4 xl:grid-cols-7">
             {DEMO_WORKFLOW_STEPS.map((node, idx) => (
-              <div key={node.step} className="relative rounded-lg border bg-surface-low/60 p-3.5">
+              <div key={node.step} className="relative rounded-xl border bg-muted/30 p-3.5">
                 <div className="flex items-center justify-between">
                   <Badge variant="secondary" className="font-mono text-[10px]">
                     {node.step}
@@ -53,7 +49,7 @@ export default function AdminWorkflowsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Execution History (Sample)</CardTitle>
+          <CardTitle>Agent Execution History (Illustrative)</CardTitle>
           <CardDescription>
             Recent workflow runs, tool invocations, approval events, and error summaries
           </CardDescription>

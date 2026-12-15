@@ -1,3 +1,4 @@
+import { IllustrativeBanner } from "@/components/shared/illustrative-banner";
 import { PageHeader } from "@/components/shared/page-header";
 import { TicketListView } from "@/features/tickets/components/ticket-list-view";
 import { DEMO_TICKETS } from "@/mocks/resolveai-data";
@@ -10,9 +11,11 @@ export default function SupportHistoryPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Resolved History"
-        description="Review completed incidents and resolution summaries."
+        badge="IT Support Portal"
+        title="Resolution History"
+        description="Review completed incidents, root causes, and resolution summaries."
       />
+      <IllustrativeBanner />
       <TicketListView
         tickets={closedTickets}
         portalRole="support"

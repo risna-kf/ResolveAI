@@ -1,14 +1,14 @@
 "use client";
 
-import { Building2, Plus, Search, ShieldOff } from "lucide-react";
-import Link from "next/link";
+import { Plus, Search, ShieldOff } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
+import { IllustrativeBanner } from "@/components/shared/illustrative-banner";
 import { RoleBadge } from "@/components/shared/status-badges";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -89,27 +89,32 @@ export default function AdminUsersPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      {/* Header matching Stitch zip8 */}
+      <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">Users &amp; Roles</h1>
+          <h1 className="font-heading text-[28px] leading-[34px] font-semibold tracking-tight">
+            Users &amp; Roles
+          </h1>
           <p className="text-sm text-muted-foreground">
-            Invite employees and assign security roles across your organisation.
+            Manage enterprise invitations, departments, and role-based access control without
+            accessing passwords.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href="/admin/teams" className={buttonVariants({ variant: "outline" })}>
-            <Building2 className="size-4" />
-            <span>Manage Teams</span>
-          </Link>
-          <Button type="button" onClick={() => setInviteOpen(true)}>
-            <Plus className="size-4" />
-            <span>Invite user</span>
-          </Button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setInviteOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-sm bg-coral px-3.5 py-2 text-[13px] font-semibold text-coral-foreground transition-opacity hover:opacity-90"
+        >
+          <Plus className="size-4" />
+          <span>Invite user</span>
+        </button>
       </div>
 
-      <div className="flex flex-col items-stretch justify-between gap-3 rounded-xl border border-border bg-surface-lowest p-4 sm:flex-row sm:items-center">
+      <IllustrativeBanner message="Administrators invite users and assign security roles. Passwords and auth tokens remain strictly managed by Supabase Auth." />
+
+      {/* Search & Filter Bar matching Stitch zip8 */}
+      <div className="flex flex-col items-stretch justify-between gap-3 rounded-md border border-border bg-surface-lowest p-4 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
@@ -117,7 +122,7 @@ export default function AdminUsersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search directory by name, email, or department..."
-            className="h-9 w-full rounded-lg border border-input bg-surface-low pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            className="w-full rounded-sm border border-border bg-surface-low py-2 pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
           />
         </div>
         <div className="flex items-center gap-2">
@@ -125,7 +130,7 @@ export default function AdminUsersPage() {
             aria-label="Filter by role"
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value as "All" | UserRole)}
-            className="h-9 rounded-lg border border-input bg-surface-low px-3 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
+            className="rounded-sm border border-border bg-surface-low px-3 py-2 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
           >
             <option value="All">All roles</option>
             <option value="employee">Employee</option>
@@ -136,7 +141,7 @@ export default function AdminUsersPage() {
             aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as "All" | OrganizationUser["status"])}
-            className="h-9 rounded-lg border border-input bg-surface-low px-3 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
+            className="rounded-sm border border-border bg-surface-low px-3 py-2 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
           >
             <option value="All">All statuses</option>
             <option value="Active">Active</option>
@@ -146,13 +151,14 @@ export default function AdminUsersPage() {
         </div>
       </div>
 
+      {/* User Directory Table matching Stitch zip8 */}
       {filtered.length === 0 ? (
         <EmptyState
           title="No matching directory accounts"
           description="Clear search or role filters to view all users."
         />
       ) : (
-        <div className="w-full overflow-x-auto rounded-xl border border-border bg-surface-lowest">
+        <div className="w-full overflow-x-auto rounded-md border border-border bg-surface-lowest">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-border bg-surface-low text-xs font-medium text-muted-foreground">
@@ -168,7 +174,7 @@ export default function AdminUsersPage() {
                 <tr key={user.id} className="transition-colors hover:bg-surface-low">
                   <td className="px-4 py-3">
                     <p className="font-medium">{user.name}</p>
-                    <p className="text-xs text-muted-foreground">{user.email}</p>
+                    <p className="font-mono text-[11px] text-muted-foreground">{user.email}</p>
                   </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">{user.department}</td>
                   <td className="px-4 py-3">
@@ -179,10 +185,10 @@ export default function AdminUsersPage() {
                       variant="outline"
                       className={
                         user.status === "Active"
-                          ? "rounded-full border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200"
+                          ? "border-transparent bg-[#0B3B24] text-[#86EFAC]"
                           : user.status === "Invited"
-                            ? "rounded-full border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
-                            : "rounded-full border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/70 dark:text-red-200"
+                            ? "border-transparent bg-[#422006] text-[#FDE68A]"
+                            : "border-transparent bg-[#7F1D1D] text-[#FECACA]"
                       }
                     >
                       {user.status}
@@ -193,7 +199,7 @@ export default function AdminUsersPage() {
                       <button
                         type="button"
                         onClick={() => toast.info(`Resent invitation to ${user.email} (preview)`)}
-                        className="text-xs font-semibold text-primary hover:underline"
+                        className="text-xs font-semibold text-coral hover:underline"
                       >
                         Resend
                       </button>
@@ -202,6 +208,7 @@ export default function AdminUsersPage() {
                         type="button"
                         variant="outline"
                         size="xs"
+                        className="rounded-sm"
                         onClick={() => setTargetUserToDeactivate(user)}
                       >
                         <ShieldOff className="size-3" />
@@ -254,7 +261,7 @@ export default function AdminUsersPage() {
                   id="invite-role"
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value as UserRole)}
-                  className="h-8 w-full rounded-lg border border-input bg-surface-low px-2.5 text-sm"
+                  className="h-8 w-full rounded-sm border border-input bg-surface-low px-2.5 text-sm"
                 >
                   <option value="employee">Employee</option>
                   <option value="support">IT Support Engineer</option>
