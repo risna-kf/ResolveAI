@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { IllustrativeBanner } from "@/components/shared/illustrative-banner";
 import { StatCard } from "@/components/shared/stat-card";
 import { TicketPriorityBadge, TicketStatusBadge } from "@/components/shared/status-badges";
 import { buttonVariants } from "@/components/ui/button";
@@ -62,31 +61,27 @@ export function SupportOperationsView() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Header matching Stitch zip2 */}
-      <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-heading text-[28px] leading-[34px] font-semibold tracking-tight">
+          <h1 className="font-heading text-2xl font-semibold tracking-tight">
             Support Operations Dashboard
           </h1>
           <p className="text-sm text-muted-foreground">
-            Prioritized escalations with AI-drafted diagnostics and RAG citations.
+            Prioritised support queue with AI summaries and suggested responses.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/support/tickets"
-            className={buttonVariants({ variant: "outline", className: "rounded-sm" })}
-          >
+          <Link href="/support/tickets" className={buttonVariants({ variant: "outline" })}>
             Full Ticket Queue
           </Link>
           <button
             type="button"
             onClick={() => {
               setActiveTab("high");
-              toast.info("Filtered to Critical & High priority SLA queue");
+              toast.info("Showing Critical & High priority tickets");
             }}
-            className="inline-flex items-center gap-1.5 rounded-sm bg-coral px-3.5 py-2 text-[13px] font-semibold text-coral-foreground transition-opacity hover:opacity-90"
+            className={buttonVariants({ variant: "default" })}
           >
             <Zap className="size-4" />
             <span>Prioritise High SLA</span>
@@ -94,20 +89,13 @@ export function SupportOperationsView() {
         </div>
       </div>
 
-      <IllustrativeBanner message="Operational queue preview with illustrative metrics and AI-drafted engineer responses." />
-
-      {/* 4-Metric Strip with Sparklines matching Stitch zip2 */}
-      <section
-        aria-label="Support queue metrics"
-        className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4"
-      >
+      <section aria-label="Support queue metrics" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
           label="Open queue"
           value={tickets.filter((t) => t.status === "Open").length}
           hint="Permitted queue"
           icon={Inbox}
           accent="info"
-          sparklinePath="M2 16L12 12L22 15L32 9L46 11"
         />
         <StatCard
           label="Assigned"
@@ -115,7 +103,6 @@ export function SupportOperationsView() {
           hint="Active engineers"
           icon={UserCheck}
           accent="coral"
-          sparklinePath="M2 14L12 16L22 10L32 12L46 7"
         />
         <StatCard
           label="In progress"
@@ -123,7 +110,6 @@ export function SupportOperationsView() {
           hint="Under investigation"
           icon={Clock}
           accent="success"
-          sparklinePath="M2 6L12 9L22 13L32 15L46 19"
         />
         <StatCard
           label="High / Critical"
@@ -131,16 +117,14 @@ export function SupportOperationsView() {
           hint="Priority SLA"
           icon={AlertTriangle}
           accent="warning"
-          sparklinePath="M2 18L12 14L22 12L32 8L46 5"
         />
       </section>
 
-      {/* Queue Table (7 cols) + AI Co-Pilot Inspector (5 cols) matching Stitch zip2 */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <section className="flex flex-col gap-3 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-heading text-base font-semibold">Escalated tickets</h2>
-            <div className="flex items-center gap-1 rounded-sm border border-border bg-surface-low p-1">
+            <h2 className="font-heading text-base font-semibold">Incoming Tickets</h2>
+            <div className="flex items-center gap-1 rounded-lg border border-border bg-surface-low p-1">
               {[
                 { key: "all", label: `All (${tickets.length})` },
                 {
@@ -157,9 +141,9 @@ export function SupportOperationsView() {
                   type="button"
                   onClick={() => setActiveTab(tab.key as QueueTab)}
                   className={cn(
-                    "rounded-sm px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                    "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
                     activeTab === tab.key
-                      ? "border border-border bg-surface-lowest text-foreground"
+                      ? "bg-surface-lowest text-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -169,7 +153,7 @@ export function SupportOperationsView() {
             </div>
           </div>
 
-          <div className="w-full overflow-x-auto rounded-md border border-border bg-surface-lowest">
+          <div className="w-full overflow-x-auto rounded-xl border border-border bg-surface-lowest">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-border bg-surface-low text-xs font-medium text-muted-foreground">
@@ -188,11 +172,11 @@ export function SupportOperationsView() {
                       onClick={() => setSelectedTicketId(ticket.id)}
                       className={cn(
                         "cursor-pointer transition-colors hover:bg-surface-low",
-                        selected && "bg-surface-low"
+                        selected && "bg-primary/5"
                       )}
                     >
-                      <td className="px-4 py-3 font-mono text-[13px] whitespace-nowrap tabular-nums">
-                        <span className={cn(selected && "font-semibold text-coral")}>
+                      <td className="px-4 py-3 font-mono text-xs whitespace-nowrap tabular-nums">
+                        <span className={cn(selected && "font-semibold text-primary")}>
                           {ticket.id}
                         </span>
                       </td>
@@ -216,27 +200,22 @@ export function SupportOperationsView() {
           </div>
         </section>
 
-        {/* Right 5 Cols: Selected Ticket AI Co-Pilot Inspector */}
-        <aside className="flex flex-col gap-4 rounded-md border border-border bg-surface-lowest p-5 lg:col-span-5">
+        <aside className="flex flex-col gap-4 rounded-xl border border-border bg-surface-lowest p-5 lg:col-span-5">
           <header className="flex items-center justify-between gap-2 border-b border-border pb-3">
             <div>
-              <span className="font-mono text-[11px] uppercase text-coral">
-                Inspecting {selectedTicket.id}
-              </span>
+              <span className="font-mono text-xs text-primary">Inspecting {selectedTicket.id}</span>
               <h2 className="font-heading text-base font-semibold">{selectedTicket.subject}</h2>
             </div>
             <TicketStatusBadge status={selectedTicket.status} />
           </header>
 
-          <div className="flex flex-col gap-1.5 rounded-sm border border-border bg-surface-low p-3.5">
+          <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-surface-low p-3.5">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-coral">
-                <Sparkles className="size-3" />
-                <span>AI Triage Summary</span>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                <Sparkles className="size-3.5" />
+                <span>AI Issue Summary</span>
               </span>
-              <span className="font-mono text-[11px] text-muted-foreground">
-                {selectedTicket.category}
-              </span>
+              <span className="text-xs text-muted-foreground">{selectedTicket.category}</span>
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
               {selectedTicket.aiSummary}
@@ -245,7 +224,7 @@ export function SupportOperationsView() {
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="copilot-draft" className="text-xs font-medium">
-              AI-drafted engineer response (editable)
+              Suggested reply (editable)
             </label>
             <textarea
               id="copilot-draft"
@@ -257,25 +236,21 @@ export function SupportOperationsView() {
                   [selectedTicket.id]: e.target.value,
                 }))
               }
-              className="w-full resize-none rounded-sm border border-border bg-surface-low px-3.5 py-2 text-xs leading-relaxed text-foreground focus:border-primary focus:outline-none"
+              className="w-full resize-none rounded-lg border border-input bg-surface-low px-3.5 py-2 text-xs leading-relaxed text-foreground focus:border-primary focus:outline-none"
             />
           </div>
 
           <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
             <Link
               href={`/support/tickets/${selectedTicket.id}`}
-              className={buttonVariants({
-                variant: "outline",
-                size: "sm",
-                className: "rounded-sm",
-              })}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               Full Investigation
             </Link>
             <button
               type="button"
               onClick={() => setResolveOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-sm bg-primary px-3.5 py-2 text-[13px] font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              className={buttonVariants({ variant: "default", size: "sm" })}
             >
               <CheckCircle2 className="size-4" />
               <span>Send &amp; Resolve</span>
@@ -284,14 +259,13 @@ export function SupportOperationsView() {
         </aside>
       </div>
 
-      {/* Workload & Category Charts (Master Guide Section 06.1) */}
       <SupportCharts />
 
       <ConfirmDialog
         open={resolveOpen}
         onOpenChange={setResolveOpen}
         title={`Resolve ${selectedTicket.id}?`}
-        description="This sends your drafted response to the employee and transitions the ticket to Resolved."
+        description="This sends your response to the employee and marks the ticket as Resolved."
         confirmLabel="Confirm & Resolve"
         onConfirm={handleResolveConfirm}
       />

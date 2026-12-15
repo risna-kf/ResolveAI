@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("ResolveAI portal navigation and core workflows", () => {
-  test("navigates across landing, portals, AI assistant approval, and admin evaluation", async ({
+  test("navigates across landing, simplified employee helpdesk, AI assistant, support, and admin", async ({
     page,
   }) => {
     await page.goto("/");
@@ -11,8 +11,12 @@ test.describe("ResolveAI portal navigation and core workflows", () => {
       })
     ).toBeVisible();
 
-    await page.getByRole("link", { name: "Explore Demo" }).first().click();
-    await expect(page).toHaveURL(/\/employee\/assistant$/);
+    await page.getByRole("link", { name: "Open Employee Helpdesk" }).click();
+    await expect(page).toHaveURL(/\/employee$/);
+    await expect(page.getByRole("heading", { name: "Good morning, Alex" })).toBeVisible();
+
+    await page.getByRole("button", { name: "VPN won't connect" }).click();
+    await expect(page).toHaveURL(/\/employee\/assistant\?q=/);
     await expect(page.getByRole("heading", { name: "AI Support Assistant" })).toBeVisible();
 
     // Test human-in-the-loop ticket creation approval
@@ -23,17 +27,13 @@ test.describe("ResolveAI portal navigation and core workflows", () => {
     await expect(page).toHaveURL(/\/employee\/tickets$/);
     await expect(page.getByRole("heading", { name: "My Tickets" })).toBeVisible();
 
-    await page
-      .getByRole("navigation", { name: "Portal switcher" })
-      .getByRole("link", { name: "Support", exact: true })
-      .click();
+    await page.getByRole("button", { name: "Switch portal view" }).click();
+    await page.getByRole("menuitem", { name: "IT Support Desk" }).click();
     await expect(page).toHaveURL(/\/support$/);
     await expect(page.getByRole("heading", { name: "Support Operations Dashboard" })).toBeVisible();
 
-    await page
-      .getByRole("navigation", { name: "Portal switcher" })
-      .getByRole("link", { name: "Admin", exact: true })
-      .click();
+    await page.getByRole("button", { name: "Switch portal view" }).click();
+    await page.getByRole("menuitem", { name: "Admin Console" }).click();
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByRole("heading", { name: "Enterprise Overview" })).toBeVisible();
 

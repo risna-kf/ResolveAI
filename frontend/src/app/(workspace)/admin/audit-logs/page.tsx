@@ -1,12 +1,13 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, Settings } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
-import { IllustrativeBanner } from "@/components/shared/illustrative-banner";
 import { PageHeader } from "@/components/shared/page-header";
 import { RoleBadge } from "@/components/shared/status-badges";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { DEMO_AUDIT_LOGS } from "@/mocks/resolveai-data";
@@ -41,12 +42,15 @@ export default function AdminAuditLogsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        badge="Administrator Portal"
         title="Audit Logs"
-        description="Chronological trail of security actions, RBAC checks, knowledge updates, and AI configuration changes."
+        description="Trail of security actions, RBAC checks, knowledge updates, and AI changes."
+        actions={
+          <Link href="/admin/settings" className={buttonVariants({ variant: "outline" })}>
+            <Settings className="size-4" />
+            <span>Org Settings</span>
+          </Link>
+        }
       />
-
-      <IllustrativeBanner />
 
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

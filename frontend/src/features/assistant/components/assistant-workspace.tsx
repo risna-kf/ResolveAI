@@ -4,24 +4,21 @@ import {
   Bot,
   Check,
   CheckCircle2,
-  ClipboardCheck,
+  FileText,
   Image as ImageIcon,
   ImagePlus,
   MessageSquarePlus,
   Paperclip,
   Search,
   Send,
-  Sparkles,
   ThumbsDown,
   ThumbsUp,
-  Ticket,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
-import { IllustrativeBanner } from "@/components/shared/illustrative-banner";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { DEMO_CONVERSATIONS, DEMO_KNOWLEDGE_ARTICLES } from "@/mocks/resolveai-data";
 import { cn } from "@/lib/utils";
 import type { AssistantChatMessage, AssistantConversation } from "@/types/domain";
@@ -32,13 +29,158 @@ const SUGGESTED_QUESTIONS = [
   "Unrecognised internal legacy ERP error code 9921",
 ];
 
-interface AssistantWorkspaceProps {
-  initialConversationId?: string;
+function buildSimulatedReply(query: string): AssistantChatMessage {
+  const lower = query.toLowerCase();
+  if (lower.includes("vpn") || lower.includes("809")) {
+    const kb = DEMO_KNOWLEDGE_ARTICLES[0];
+    return {
+      id: `msg-${Date.now() + 1}`,
+      role: "assistant",
+      content:
+        "Based on the VPN troubleshooting guide, this issue is usually caused by network connectivity or a blocked VPN port.",
+      timestamp: "Just now",
+      actionStatus: "Checked IT Help Guides",
+      steps: [
+        "Verify your internet connection is working outside the VPN.",
+        "Restart the corporate VPN application.",
+        "Confirm your VPN server is set to vpn-gateway.internal.",
+      ],
+      sources: [
+        {
+          articleId: kb.id,
+          title: kb.title,
+          sourceFile: kb.sourceFile,
+          pageLabel: "Page 4",
+          excerpt: kb.content[2],
+        },
+      ],
+      suggestedTicket: {
+        subject: "VPN connection failure with Error 809",
+        category: "Network",
+        priority: "Medium",
+        assignedTeam: "Network Support",
+        summary: query,
+      },
+    };
+  }
+
+  if (lower.includes("printer") || lower.includes("print")) {
+    const kb = DEMO_KNOWLEDGE_ARTICLES[3];
+    return {
+      id: `msg-${Date.now() + 1}`,
+      role: "assistant",
+      content:
+        "Office printers usually appear offline if your laptop is on Guest Wi-Fi instead of Corp-Internal.",
+      timestamp: "Just now",
+      actionStatus: "Checked IT Help Guides",
+      steps: kb.content,
+      sources: [
+        {
+          articleId: kb.id,
+          title: kb.title,
+          sourceFile: kb.sourceFile,
+          pageLabel: "Page 2",
+          excerpt: kb.summary,
+        },
+      ],
+      suggestedTicket: {
+        subject: "Office printer queue unreachable",
+        category: "Hardware",
+        priority: "Low",
+        assignedTeam: "Workplace IT",
+        summary: query,
+      },
+    };
+  }
+
+  if (lower.includes("mfa") || lower.includes("phone") || lower.includes("sso")) {
+    const kb = DEMO_KNOWLEDGE_ARTICLES[4];
+    return {
+      id: `msg-${Date.now() + 1}`,
+      role: "assistant",
+      content:
+        "When you switch to a new phone, IT Support needs to issue a fresh MFA setup link after verifying your account.",
+      timestamp: "Just now",
+      actionStatus: "Checked IT Help Guides",
+      steps: [
+        "Keep your employee badge or ID ready for quick verification.",
+        "Approve creating a ticket below so Identity Support can send your new QR link.",
+      ],
+      sources: [
+        {
+          articleId: kb.id,
+          title: kb.title,
+          sourceFile: kb.sourceFile,
+          pageLabel: "Section 3",
+          excerpt: kb.summary,
+        },
+      ],
+      suggestedTicket: {
+        subject: "MFA re-enrollment needed for new phone",
+        category: "Account & Access",
+        priority: "High",
+        assignedTeam: "Identity & Access",
+        summary: query,
+      },
+    };
+  }
+
+  return {
+    id: `msg-${Date.now() + 1}`,
+    role: "assistant",
+    content:
+      "I couldn't find a matching help guide for this issue. Would you like me to create a support ticket so an IT engineer can help?",
+    timestamp: "Just now",
+    actionStatus: "No matching guide found",
+    sources: [],
+    suggestedTicket: {
+      subject: query.slice(0, 80),
+      category: "Other",
+      priority: "Medium",
+      assignedTeam: "Workplace IT",
+      summary: query,
+    },
+  };
 }
 
-export function AssistantWorkspace({ initialConversationId }: AssistantWorkspaceProps) {
-  const [conversations, setConversations] = useState<AssistantConversation[]>(DEMO_CONVERSATIONS);
+interface AssistantWorkspaceProps {
+  initialConversationId?: string;
+  initialQuery?: string;
+}
+
+export function AssistantWorkspace({
+  initialConversationId,
+  initialQuery,
+}: AssistantWorkspaceProps) {
+  const [conversations, setConversations] = useState<AssistantConversation[]>(() => {
+    if (initialQuery && initialQuery.trim().length > 0) {
+      const q = initialQuery.trim();
+      const seededConv: AssistantConversation = {
+        id: "conv-quick-start",
+        title: q.slice(0, 42),
+        category: "Other",
+        updatedAt: "Just now",
+        status: "Active",
+        relatedTicketIds: [],
+        messages: [
+          {
+            id: "msg-qs-user",
+            role: "user",
+            content: q,
+            timestamp: "Just now",
+          },
+          buildSimulatedReply(q),
+        ],
+      };
+      return [seededConv, ...DEMO_CONVERSATIONS];
+    }
+    return DEMO_CONVERSATIONS;
+  });
+
   const [selectedId, setSelectedId] = useState<string>(() => {
+    if (initialQuery && initialQuery.trim().length > 0) {
+      return "conv-quick-start";
+    }
     if (
       initialConversationId &&
       DEMO_CONVERSATIONS.some((conv) => conv.id === initialConversationId)
@@ -47,6 +189,7 @@ export function AssistantWorkspace({ initialConversationId }: AssistantWorkspace
     }
     return DEMO_CONVERSATIONS[0].id;
   });
+
   const [searchTerm, setSearchTerm] = useState("");
   const [draftPrompt, setDraftPrompt] = useState("");
   const [attachmentName, setAttachmentName] = useState<string | null>(null);
@@ -64,7 +207,6 @@ export function AssistantWorkspace({ initialConversationId }: AssistantWorkspace
     .reverse()
     .find((msg) => msg.role === "assistant");
 
-  const activeSources = latestAssistantMessage?.sources ?? [];
   const activeDraft = latestAssistantMessage?.suggestedTicket;
   const approvedTicketId = approvedTickets[activeConversation.id];
   const isDraftDismissed = dismissedDrafts[activeConversation.id];
@@ -73,7 +215,7 @@ export function AssistantWorkspace({ initialConversationId }: AssistantWorkspace
     const newId = `conv-new-${Date.now()}`;
     const newConv: AssistantConversation = {
       id: newId,
-      title: "New Troubleshooting Session",
+      title: "New Help Chat",
       category: "Other",
       updatedAt: "Just now",
       status: "Active",
@@ -83,9 +225,8 @@ export function AssistantWorkspace({ initialConversationId }: AssistantWorkspace
           id: `msg-welcome-${Date.now()}`,
           role: "assistant",
           content:
-            "Describe your technical issue or attach an error screenshot. I will search authorised IT manuals and guide you step by step.",
+            "Hi! Tell me what isn't working or attach a screenshot, and I'll walk you through the fix.",
           timestamp: "Just now",
-          actionStatus: "Ready • Authorised knowledge connected (preview)",
         },
       ],
     };
@@ -99,92 +240,10 @@ export function AssistantWorkspace({ initialConversationId }: AssistantWorkspace
     const file = event.target.files?.[0];
     if (file) {
       setAttachmentName(file.name);
-      toast.info("Screenshot attached (preview)", {
-        description: `${file.name} will be analysed via Gemini multimodal API in Phase 06.`,
+      toast.info("Screenshot attached", {
+        description: `${file.name} will be included with your next message.`,
       });
     }
-  };
-
-  const buildSimulatedReply = (query: string): AssistantChatMessage => {
-    const lower = query.toLowerCase();
-    if (lower.includes("vpn") || lower.includes("809")) {
-      const kb = DEMO_KNOWLEDGE_ARTICLES[0];
-      return {
-        id: `msg-${Date.now() + 1}`,
-        role: "assistant",
-        content:
-          "Based on the VPN troubleshooting guide, this issue may be related to network connectivity or VPN configuration.",
-        timestamp: "Just now",
-        actionStatus: "RAG + Multimodal • Searching knowledge base",
-        steps: [
-          "Verify your internet connection.",
-          "Restart the VPN application.",
-          "Check the approved VPN server settings.",
-        ],
-        sources: [
-          {
-            articleId: kb.id,
-            title: kb.title,
-            sourceFile: kb.sourceFile,
-            pageLabel: "Page 4",
-            excerpt: kb.content[2],
-          },
-        ],
-        suggestedTicket: {
-          subject: "VPN connection failure with Error 809",
-          category: "Network",
-          priority: "Medium",
-          assignedTeam: "Network Support",
-          summary: query,
-        },
-      };
-    }
-
-    if (lower.includes("printer") || lower.includes("print")) {
-      const kb = DEMO_KNOWLEDGE_ARTICLES[3];
-      return {
-        id: `msg-${Date.now() + 1}`,
-        role: "assistant",
-        content:
-          "FollowMe-Print usually appears offline when your workstation is connected to Guest Wi-Fi instead of Corp-Internal.",
-        timestamp: "Just now",
-        actionStatus: "Searching knowledge base",
-        steps: kb.content,
-        sources: [
-          {
-            articleId: kb.id,
-            title: kb.title,
-            sourceFile: kb.sourceFile,
-            pageLabel: "Page 2",
-            excerpt: kb.summary,
-          },
-        ],
-        suggestedTicket: {
-          subject: "Office printer queue unreachable",
-          category: "Hardware",
-          priority: "Low",
-          assignedTeam: "Workplace IT",
-          summary: query,
-        },
-      };
-    }
-
-    return {
-      id: `msg-${Date.now() + 1}`,
-      role: "assistant",
-      content:
-        "No relevant knowledge was found in authorised internal documents for this issue. Please share additional details or approve creating a ticket for human IT Support.",
-      timestamp: "Just now",
-      actionStatus: "No matching knowledge found • Offering human support",
-      sources: [],
-      suggestedTicket: {
-        subject: query.slice(0, 80),
-        category: "Other",
-        priority: "Medium",
-        assignedTeam: "Workplace IT",
-        summary: `Escalated from AI fallback: ${query}`,
-      },
-    };
   };
 
   const handleSendMessage = (event: FormEvent) => {
@@ -209,8 +268,7 @@ export function AssistantWorkspace({ initialConversationId }: AssistantWorkspace
           ? conv
           : {
               ...conv,
-              title:
-                conv.title === "New Troubleshooting Session" ? trimmed.slice(0, 42) : conv.title,
+              title: conv.title === "New Help Chat" ? trimmed.slice(0, 42) : conv.title,
               updatedAt: "Just now",
               messages: [...conv.messages, userMsg, replyMsg],
             }
@@ -235,8 +293,8 @@ export function AssistantWorkspace({ initialConversationId }: AssistantWorkspace
     );
     toast.success(
       feedback === "helpful"
-        ? "Thank you for confirming — problem solved."
-        : "Feedback recorded — approve ticket creation to escalate to IT Support."
+        ? "Glad that worked! No support ticket needed."
+        : "Got it — you can create an IT Support ticket below."
     );
   };
 
@@ -255,109 +313,112 @@ export function AssistantWorkspace({ initialConversationId }: AssistantWorkspace
       )
     );
     toast.success(`Demo ticket ${newTicketId} created`, {
-      description: "Troubleshooting history packaged for IT Support.",
+      description: "Your conversation summary was sent to IT Support.",
     });
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Top Header matching Stitch zip1 */}
-      <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="font-heading text-[28px] leading-[34px] font-semibold tracking-tight">
-              AI Support Assistant
-            </h1>
-            <span className="hidden items-center gap-1.5 rounded-sm border border-border bg-surface-low px-2 py-0.5 text-[11px] font-semibold text-muted-foreground sm:inline-flex">
-              <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-              <span>Gemini + RAG Active</span>
-            </span>
-          </div>
+          <h1 className="font-heading text-2xl font-semibold tracking-tight">
+            AI Support Assistant
+          </h1>
           <p className="text-sm text-muted-foreground">
-            Document-grounded troubleshooting with multimodal error analysis and ticket escalation.
+            Get instant troubleshooting steps or create a support ticket when you need a technician.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href="/employee/tickets/new"
-            className={buttonVariants({ variant: "outline", className: "rounded-sm" })}
-          >
-            <Ticket className="size-4" />
-            <span>Create ticket</span>
-          </Link>
-          <button
-            type="button"
-            onClick={handleNewChat}
-            className="inline-flex items-center gap-1.5 rounded-sm bg-coral px-3.5 py-2 text-[13px] font-semibold text-coral-foreground transition-opacity hover:opacity-90"
-          >
-            <MessageSquarePlus className="size-4" />
-            <span>New conversation</span>
-          </button>
-        </div>
+        <Button type="button" onClick={handleNewChat}>
+          <MessageSquarePlus className="size-4" />
+          <span>New conversation</span>
+        </Button>
       </div>
 
-      <IllustrativeBanner message="Static & interactive concept matching Master Guide Section 05.2. Concise action statuses are shown instead of internal model reasoning." />
-
-      {/* Main Conversational & Context Split matching Stitch zip1 */}
+      {/* Clean 2-Column Layout: Left History / Main Conversation */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        {/* Left 8 Cols: Active Chat Thread & Composer */}
+        {/* Left: Simple Past Chats */}
+        <aside className="flex flex-col gap-3 rounded-xl border border-border bg-surface-lowest p-4 lg:col-span-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search chats..."
+              aria-label="Search conversations"
+              className="w-full rounded-lg border border-input bg-surface-low py-1.5 pr-3 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            {filteredConversations.map((conv) => {
+              const selected = conv.id === activeConversation.id;
+              return (
+                <button
+                  key={conv.id}
+                  type="button"
+                  onClick={() => setSelectedId(conv.id)}
+                  className={cn(
+                    "flex flex-col rounded-lg px-3 py-2 text-left transition-colors",
+                    selected ? "bg-primary/10 text-primary" : "hover:bg-muted"
+                  )}
+                >
+                  <span className="truncate text-xs font-semibold">{conv.title}</span>
+                  <span className="text-[11px] text-muted-foreground">{conv.updatedAt}</span>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        {/* Main: Clean Conversational Workspace */}
         <section
           aria-label="Troubleshooting conversation"
-          className="flex flex-col rounded-md border border-border bg-surface-lowest lg:col-span-8"
+          className="flex flex-col rounded-xl border border-border bg-surface-lowest lg:col-span-9"
         >
-          {/* Session Header Bar */}
-          <div className="flex items-center justify-between gap-2 border-b border-border bg-surface-low px-5 py-2.5">
+          <div className="flex items-center justify-between border-b border-border px-5 py-3">
             <div className="flex items-center gap-2.5">
-              <span className="font-mono text-[11px] text-muted-foreground">
-                SESSION #{activeConversation.id.toUpperCase()}
+              <span className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Bot className="size-4" />
               </span>
-              <span className="text-xs font-semibold">{activeConversation.title}</span>
+              <span className="text-sm font-semibold">{activeConversation.title}</span>
             </div>
-            <span className="rounded-sm bg-[#422006] px-2 py-0.5 text-[11px] font-semibold text-[#FDE68A]">
-              {approvedTicketId ? `Ticket ${approvedTicketId} created` : "Awaiting approval"}
+            <span className="text-xs text-muted-foreground">
+              {approvedTicketId ? `Ticket ${approvedTicketId} created` : activeConversation.status}
             </span>
           </div>
 
-          {/* Messages Feed */}
+          {/* Messages */}
           <div className="flex flex-col gap-5 p-5">
             {activeConversation.messages.map((msg) =>
               msg.role === "user" ? (
                 <div key={msg.id} className="flex flex-col items-end gap-1">
-                  <div className="flex max-w-xl flex-col gap-2 rounded-md bg-primary px-4 py-2.5 text-sm text-primary-foreground">
+                  <div className="max-w-xl space-y-2 rounded-2xl bg-primary px-4 py-3 text-sm text-primary-foreground">
                     <p>{msg.content}</p>
                     {msg.attachmentName ? (
-                      <div className="flex items-center gap-2 rounded-sm border border-white/15 bg-black/20 px-2.5 py-1.5 font-mono text-[11px]">
-                        <ImageIcon className="size-4 shrink-0" />
+                      <div className="flex items-center gap-2 rounded-lg bg-black/15 px-2.5 py-1.5 text-xs">
+                        <ImageIcon className="size-3.5 shrink-0" />
                         <span>{msg.attachmentName}</span>
-                        <span className="ml-auto font-sans text-[11px] opacity-85">Analyzed</span>
                       </div>
                     ) : null}
                   </div>
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    Alex Rivera • {msg.timestamp}
-                  </span>
+                  <span className="text-[11px] text-muted-foreground">{msg.timestamp}</span>
                 </div>
               ) : (
                 <div key={msg.id} className="flex flex-col items-start gap-1">
-                  <div className="flex w-full max-w-2xl flex-col gap-3 rounded-md border border-border bg-surface-low p-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="flex size-6 items-center justify-center rounded-sm bg-coral-container text-coral-container-foreground">
-                        <Bot className="size-3.5" />
-                      </span>
-                      <span className="text-[13px] font-semibold">ResolveAI Assistant</span>
+                  <div className="w-full max-w-2xl space-y-3 rounded-2xl border border-border bg-surface-low/60 p-4 text-sm">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold">ResolveAI</span>
                       {msg.actionStatus ? (
-                        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
-                          <Sparkles className="size-3 text-coral" />
-                          <span>{msg.actionStatus}</span>
-                        </span>
+                        <span className="text-muted-foreground">{msg.actionStatus}</span>
                       ) : null}
                     </div>
 
-                    <p className="text-sm leading-relaxed">{msg.content}</p>
+                    <p className="leading-relaxed">{msg.content}</p>
 
                     {msg.steps && msg.steps.length > 0 ? (
-                      <ol className="flex list-inside list-decimal flex-col gap-1 text-sm text-muted-foreground">
+                      <ol className="list-inside list-decimal space-y-1.5 rounded-lg border border-border bg-surface-lowest p-3 text-xs leading-relaxed">
                         {msg.steps.map((step) => (
                           <li key={step}>{step}</li>
                         ))}
@@ -365,171 +426,122 @@ export function AssistantWorkspace({ initialConversationId }: AssistantWorkspace
                     ) : null}
 
                     {msg.sources && msg.sources.length > 0 ? (
-                      <div className="flex items-center justify-between gap-2 rounded-sm border border-border bg-surface-lowest px-3 py-2">
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold">
-                            {msg.sources[0].sourceFile}
-                          </p>
-                          <p className="font-mono text-[11px] text-muted-foreground">
-                            {msg.sources[0].pageLabel} • Sample knowledge document
-                          </p>
-                        </div>
-                        <Link
-                          href={`/employee/knowledge/${msg.sources[0].articleId}`}
-                          className="shrink-0 font-mono text-[11px] text-emerald-400 hover:underline"
-                        >
-                          Open source
-                        </Link>
-                      </div>
+                      <Link
+                        href={`/employee/knowledge/${msg.sources[0].articleId}`}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-lowest px-3 py-2 text-xs transition-colors hover:border-primary"
+                      >
+                        <span className="flex items-center gap-2 font-medium">
+                          <FileText className="size-3.5 text-primary" />
+                          <span>
+                            Source: {msg.sources[0].sourceFile} ({msg.sources[0].pageLabel})
+                          </span>
+                        </span>
+                        <span className="text-primary">Read guide</span>
+                      </Link>
                     ) : null}
 
                     {msg.sources !== undefined ? (
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-xs">
-                        <span className="text-muted-foreground">Problem solved?</span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                        <span className="text-muted-foreground">Did this solve your issue?</span>
                         <div className="flex items-center gap-1.5">
-                          <button
+                          <Button
                             type="button"
+                            variant={msg.feedback === "helpful" ? "default" : "outline"}
+                            size="xs"
                             onClick={() => handleFeedback(msg.id, "helpful")}
-                            className={cn(
-                              "inline-flex items-center gap-1 rounded-sm border px-2 py-1 font-semibold transition-colors",
-                              msg.feedback === "helpful"
-                                ? "border-emerald-500/50 bg-[#0B3B24] text-[#86EFAC]"
-                                : "border-border bg-surface-lowest text-muted-foreground hover:text-foreground"
-                            )}
                           >
                             <ThumbsUp className="size-3" />
-                            <span>Yes, solved</span>
-                          </button>
-                          <button
+                            <span>Yes, fixed</span>
+                          </Button>
+                          <Button
                             type="button"
+                            variant={msg.feedback === "not_helpful" ? "secondary" : "outline"}
+                            size="xs"
                             onClick={() => handleFeedback(msg.id, "not_helpful")}
-                            className={cn(
-                              "inline-flex items-center gap-1 rounded-sm border px-2 py-1 font-semibold transition-colors",
-                              msg.feedback === "not_helpful"
-                                ? "border-coral bg-coral-container text-coral-container-foreground"
-                                : "border-border bg-surface-lowest text-muted-foreground hover:text-foreground"
-                            )}
                           >
                             <ThumbsDown className="size-3" />
                             <span>Still need help</span>
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     ) : null}
                   </div>
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    ResolveAI • {msg.timestamp}
-                  </span>
+                  <span className="text-[11px] text-muted-foreground">{msg.timestamp}</span>
                 </div>
               )
             )}
 
-            {/* Agentic Human-in-the-Loop Escalation Card matching Stitch zip1 */}
+            {/* Simple Human-Approved Ticket Creation Card */}
             {approvedTicketId ? (
-              <div className="flex flex-col items-start gap-1">
-                <article className="w-full max-w-2xl rounded-md border border-emerald-500/50 bg-[#0B3B24]/30 p-4 text-sm">
-                  <div className="flex items-center gap-2 font-semibold text-emerald-400">
-                    <CheckCircle2 className="size-4" />
-                    <span>Demo ticket {approvedTicketId} created</span>
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Your troubleshooting history and citation context were routed to Network
-                    Support.
-                  </p>
-                  <div className="mt-3">
-                    <Link
-                      href="/employee/tickets"
-                      className={buttonVariants({
-                        variant: "outline",
-                        size: "xs",
-                        className: "rounded-sm",
-                      })}
-                    >
-                      View My Tickets
-                    </Link>
-                  </div>
-                </article>
+              <div className="max-w-2xl rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm dark:border-emerald-900 dark:bg-emerald-950/40">
+                <div className="flex items-center gap-2 font-semibold text-emerald-700 dark:text-emerald-300">
+                  <CheckCircle2 className="size-4" />
+                  <span>Demo ticket {approvedTicketId} created</span>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Your troubleshooting summary has been sent to IT Support.
+                </p>
+                <div className="mt-3">
+                  <Link
+                    href="/employee/tickets"
+                    className={buttonVariants({ variant: "outline", size: "xs" })}
+                  >
+                    View My Tickets
+                  </Link>
+                </div>
               </div>
             ) : activeDraft && !isDraftDismissed ? (
-              <div className="flex flex-col items-start gap-1">
-                <article className="flex w-full max-w-2xl flex-col gap-3 rounded-md border border-coral bg-surface-lowest p-4">
-                  <header className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <ClipboardCheck className="size-[18px] text-coral" />
-                      <h2 className="font-heading text-base font-semibold">
-                        Approve support ticket creation?
-                      </h2>
-                    </div>
-                    <span className="font-mono text-[11px] text-coral">LangGraph Tool</span>
-                  </header>
-
-                  <p className="text-xs text-muted-foreground">
-                    Still need help? Create a ticket and send your troubleshooting history to the IT
-                    support team.
+              <div className="max-w-2xl space-y-3 rounded-xl border border-border bg-surface-lowest p-4 shadow-xs">
+                <div>
+                  <p className="text-sm font-semibold">Need an IT engineer to take a look?</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    We&apos;ve prepared a support request with your chat details so you don&apos;t
+                    have to re-type anything.
                   </p>
+                </div>
 
-                  <div className="grid grid-cols-2 gap-3 rounded-sm border border-border bg-surface-low p-3 sm:grid-cols-4">
-                    <div>
-                      <span className="block text-[11px] font-semibold text-muted-foreground">
-                        Ticket ID
-                      </span>
-                      <span className="font-mono text-[13px] tabular-nums">RA-1043</span>
-                    </div>
-                    <div>
-                      <span className="block text-[11px] font-semibold text-muted-foreground">
-                        Priority
-                      </span>
-                      <span className="text-xs font-semibold text-amber-400">
-                        {activeDraft.priority}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block text-[11px] font-semibold text-muted-foreground">
-                        Assigned team
-                      </span>
-                      <span className="text-xs font-semibold">{activeDraft.assignedTeam}</span>
-                    </div>
-                    <div>
-                      <span className="block text-[11px] font-semibold text-muted-foreground">
-                        Category
-                      </span>
-                      <span className="text-xs font-semibold text-sky-400">
-                        {activeDraft.category}
-                      </span>
-                    </div>
+                <div className="grid grid-cols-3 gap-2 rounded-lg bg-surface-low p-3 text-xs">
+                  <div>
+                    <span className="block text-muted-foreground">Category</span>
+                    <span className="font-semibold">{activeDraft.category}</span>
                   </div>
+                  <div>
+                    <span className="block text-muted-foreground">Priority</span>
+                    <span className="font-semibold">{activeDraft.priority}</span>
+                  </div>
+                  <div>
+                    <span className="block text-muted-foreground">Team</span>
+                    <span className="font-semibold">{activeDraft.assignedTeam}</span>
+                  </div>
+                </div>
 
-                  <footer className="flex flex-wrap items-center gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={handleApproveTicket}
-                      className="inline-flex items-center gap-1.5 rounded-sm bg-primary px-3.5 py-2 text-[13px] font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-                    >
-                      <Check className="size-4" />
-                      <span>Approve ticket creation</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setDismissedDrafts((prev) => ({
-                          ...prev,
-                          [activeConversation.id]: true,
-                        }))
-                      }
-                      className="inline-flex items-center rounded-sm border border-border bg-surface-lowest px-3.5 py-2 text-[13px] font-semibold hover:bg-surface-low"
-                    >
-                      Cancel
-                    </button>
-                  </footer>
-                </article>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" size="sm" onClick={handleApproveTicket}>
+                    <Check className="size-4" />
+                    <span>Approve ticket creation</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      setDismissedDrafts((prev) => ({
+                        ...prev,
+                        [activeConversation.id]: true,
+                      }))
+                    }
+                  >
+                    Keep troubleshooting
+                  </Button>
+                </div>
               </div>
             ) : null}
           </div>
 
-          {/* Composer Bar */}
+          {/* Clean Composer */}
           <form
             onSubmit={handleSendMessage}
-            className="flex flex-col gap-2.5 border-t border-border bg-surface-low p-4"
+            className="flex flex-col gap-2.5 border-t border-border bg-surface-low/50 p-4"
           >
             <div className="flex flex-wrap gap-1.5">
               {SUGGESTED_QUESTIONS.map((q) => (
@@ -537,7 +549,7 @@ export function AssistantWorkspace({ initialConversationId }: AssistantWorkspace
                   key={q}
                   type="button"
                   onClick={() => setDraftPrompt(q)}
-                  className="rounded-sm border border-border bg-surface-lowest px-2.5 py-1 text-[11px] text-muted-foreground hover:border-primary hover:text-foreground"
+                  className="rounded-full border border-border bg-surface-lowest px-3 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
                 >
                   {q}
                 </button>
@@ -545,9 +557,9 @@ export function AssistantWorkspace({ initialConversationId }: AssistantWorkspace
             </div>
 
             {attachmentName ? (
-              <div className="flex items-center justify-between rounded-sm border border-border bg-surface-lowest px-3 py-1.5 text-xs">
-                <span className="flex items-center gap-1.5 font-mono text-[11px]">
-                  <Paperclip className="size-3.5 text-coral" />
+              <div className="flex items-center justify-between rounded-lg border border-border bg-surface-lowest px-3 py-1.5 text-xs">
+                <span className="flex items-center gap-1.5">
+                  <Paperclip className="size-3.5 text-primary" />
                   <span>{attachmentName}</span>
                 </span>
                 <button
@@ -560,153 +572,38 @@ export function AssistantWorkspace({ initialConversationId }: AssistantWorkspace
               </div>
             ) : null}
 
-            <div className="flex items-end gap-2">
-              <textarea
-                rows={2}
+            <div className="flex items-center gap-2">
+              <label className="cursor-pointer">
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={handleAttachmentChange}
+                />
+                <span
+                  className={buttonVariants({ variant: "outline", size: "icon" })}
+                  title="Attach screenshot"
+                >
+                  <ImagePlus className="size-4" />
+                </span>
+              </label>
+
+              <input
+                type="text"
                 value={draftPrompt}
                 onChange={(e) => setDraftPrompt(e.target.value)}
-                placeholder="Ask a follow-up question or describe another issue..."
+                placeholder="Type your message..."
                 aria-label="Assistant message input"
-                className="flex-1 resize-none rounded-sm border border-border bg-surface-lowest px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                className="h-9 flex-1 rounded-lg border border-input bg-surface-lowest px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
               />
-              <button
-                type="submit"
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-sm bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-              >
-                <span>Send</span>
-                <Send className="size-4" />
-              </button>
-            </div>
 
-            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-border bg-surface-lowest px-2.5 py-1 text-xs font-medium hover:text-foreground">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={handleAttachmentChange}
-                  />
-                  <ImagePlus className="size-3.5" />
-                  <span>Attach screenshot</span>
-                </label>
-                <span className="hidden sm:inline">Multimodal PNG/JPG supported</span>
-              </div>
-              <span className="font-mono text-[11px]">Grounded in authorised manuals</span>
+              <Button type="submit" size="sm" className="h-9 px-4">
+                <span>Send</span>
+                <Send className="size-3.5" />
+              </Button>
             </div>
           </form>
         </section>
-
-        {/* Right 4 Cols: Agentic Pipeline Stepper, Retrieved Sources & Recent Sessions */}
-        <aside aria-label="AI context inspector" className="flex flex-col gap-6 lg:col-span-4">
-          <section className="flex flex-col gap-4 rounded-md border border-border bg-surface-lowest p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-heading text-base font-semibold">Agentic pipeline</h2>
-              <span className="font-mono text-[11px] text-coral">LangGraph</span>
-            </div>
-
-            <ol className="flex flex-col gap-2 border-l-2 border-border pl-4 text-xs">
-              <li className="flex items-center justify-between gap-2">
-                <span className="font-medium">1. Classify &amp; OCR</span>
-                <span className="font-mono text-[11px] text-emerald-400">Done</span>
-              </li>
-              <li className="flex items-center justify-between gap-2">
-                <span className="font-medium">2. RAG Retrieve</span>
-                <span className="font-mono text-[11px] text-emerald-400">Done</span>
-              </li>
-              <li className="flex items-center justify-between gap-2">
-                <span className="font-medium">3. Troubleshoot</span>
-                <span className="font-mono text-[11px] text-emerald-400">Done</span>
-              </li>
-              <li className="flex items-center justify-between gap-2">
-                <span className="font-medium text-coral">4. Human approval</span>
-                <span className="font-mono text-[11px] text-amber-400">
-                  {approvedTicketId ? "Approved" : "Pending"}
-                </span>
-              </li>
-            </ol>
-
-            <dl className="divide-y divide-border border-t border-border pt-2 text-xs">
-              <div className="flex items-center justify-between py-1.5">
-                <dt className="text-muted-foreground">Category</dt>
-                <dd className="font-semibold">{activeConversation.category}</dd>
-              </div>
-              <div className="flex items-center justify-between py-1.5">
-                <dt className="text-muted-foreground">Related tickets</dt>
-                <dd className="font-mono text-[11px]">
-                  {activeConversation.relatedTicketIds.length > 0
-                    ? activeConversation.relatedTicketIds.join(", ")
-                    : "None"}
-                </dd>
-              </div>
-            </dl>
-          </section>
-
-          <section className="flex flex-col gap-3 rounded-md border border-border bg-surface-lowest p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-heading text-base font-semibold">Retrieved sources</h2>
-              <span className="font-mono text-[11px] text-muted-foreground">
-                {activeSources.length} cited
-              </span>
-            </div>
-            {activeSources.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
-                No matching authorised source found for this query.
-              </p>
-            ) : (
-              <div className="flex flex-col gap-2">
-                {activeSources.map((src) => (
-                  <Link
-                    key={src.articleId}
-                    href={`/employee/knowledge/${src.articleId}`}
-                    className="flex flex-col gap-1 rounded-sm border border-border bg-surface-low p-3 transition-colors hover:border-primary"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-xs font-semibold">{src.sourceFile}</span>
-                      <span className="font-mono text-[11px] text-emerald-400">
-                        {src.pageLabel}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">{src.excerpt}</p>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="flex flex-col gap-3 rounded-md border border-border bg-surface-lowest p-5">
-            <h2 className="font-heading text-base font-semibold">Conversation history</h2>
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="search"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search conversations..."
-                className="w-full rounded-sm border border-border bg-surface-low py-1.5 pr-3 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-              />
-            </div>
-            <ul className="divide-y divide-border">
-              {filteredConversations.map((conv) => (
-                <li key={conv.id}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedId(conv.id)}
-                    className={cn(
-                      "flex w-full items-center justify-between gap-2 py-2.5 text-left text-xs transition-colors hover:text-primary",
-                      conv.id === activeConversation.id && "font-semibold text-coral"
-                    )}
-                  >
-                    <span className="truncate">{conv.title}</span>
-                    <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
-                      {conv.updatedAt}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </aside>
       </div>
     </div>
   );

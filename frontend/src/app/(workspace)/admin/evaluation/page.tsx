@@ -1,5 +1,4 @@
 import { CheckCircle2, Sparkles } from "lucide-react";
-import { IllustrativeBanner } from "@/components/shared/illustrative-banner";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,12 +8,9 @@ export default function AdminEvaluationPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        badge="Administrator Portal • LLM Evaluation Centre"
         title="AI Evaluation"
-        description="Measure RAG retrieval accuracy, citation groundedness, classification macro-F1, and approval enforcement."
+        description="Proposed engineering targets for RAG retrieval, citation accuracy, classification, and approvals (not measured yet)."
       />
-
-      <IllustrativeBanner message="Evaluation results: Not measured yet. Proposed engineering targets are displayed below; actual values will populate after running backend evaluation suites." />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {DEMO_EVALUATION_TARGETS.map((item) => (
@@ -36,21 +32,20 @@ export default function AdminEvaluationPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Sparkles className="size-4 text-indigo-500" />
-            <span>Evaluation Suites &amp; Engineering Targets</span>
+            <Sparkles className="size-4 text-primary" />
+            <span>Evaluation Suites &amp; Targets</span>
           </CardTitle>
           <CardDescription>
-            Execute backend evaluation harnesses and inspect retrieval, classification, latency, and
-            failed test cases.
+            Actual values populate once backend evaluation scripts run against the test dataset.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b text-xs uppercase text-muted-foreground">
                   <th className="py-2.5 pr-4 font-medium">Evaluation Metric</th>
-                  <th className="py-2.5 pr-4 font-medium">Proposed Target</th>
+                  <th className="py-2.5 pr-4 font-medium">Target</th>
                   <th className="py-2.5 pr-4 font-medium">Measured Status</th>
                   <th className="py-2.5 font-medium">Scope</th>
                 </tr>
@@ -75,7 +70,7 @@ export default function AdminEvaluationPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Scheduled Evaluation Runs</CardTitle>
+            <CardTitle className="text-base">Evaluation Runs</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {DEMO_EVALUATION_RUNS.map((run) => (
@@ -97,14 +92,13 @@ export default function AdminEvaluationPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <CheckCircle2 className="size-4 text-emerald-500" />
-              <span>Failed Test Examples Inspector</span>
+              <span>Failed Test Examples</span>
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">
             <div className="rounded-lg border border-dashed p-4">
-              No failed test examples recorded yet. Once FastAPI evaluation scripts execute against
-              the golden IT support dataset, mismatched citations, low-recall queries, and latency
-              outliers will appear here for review.
+              No failed test examples recorded yet. Once FastAPI evaluation scripts execute,
+              mismatched citations, low-recall queries, and latency outliers will appear here.
             </div>
           </CardContent>
         </Card>

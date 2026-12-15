@@ -6,7 +6,7 @@ import {
   BookOpen,
   Bot,
   Building2,
-  ChevronsUpDown,
+  ChevronDown,
   History,
   Inbox,
   Layers,
@@ -29,7 +29,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { ThemeControls } from "@/components/layout/theme-controls";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   isNavItemActive,
   PORTAL_CONFIGS,
@@ -67,12 +73,6 @@ const PORTAL_AVATAR_INITIALS: Record<PortalKey, string> = {
   admin: "ER",
 };
 
-const PORTAL_SECTION_LABEL: Record<PortalKey, string> = {
-  employee: "Workspace",
-  support: "Support Ops",
-  admin: "Governance",
-};
-
 interface PortalShellProps {
   portalKey: PortalKey;
   children: ReactNode;
@@ -89,14 +89,9 @@ export function PortalShell({ portalKey, children }: PortalShellProps) {
 
   const renderNavLinks = (onNavigate?: () => void) => (
     <nav aria-label={`${portal.label} navigation`} className="flex flex-col gap-1">
-      <span className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {PORTAL_SECTION_LABEL[portalKey]}
-      </span>
       {portal.navItems.map((item) => {
         const Icon = NAV_ICONS[item.icon];
         const active = isNavItemActive(pathname, item.href, portal.basePath);
-        const isAssistantLink = item.href.endsWith("/assistant");
-        const isNotificationsLink = item.href.endsWith("/notifications");
 
         return (
           <Link
@@ -105,24 +100,14 @@ export function PortalShell({ portalKey, children }: PortalShellProps) {
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center justify-between rounded-sm px-2.5 py-2 text-[13px] font-semibold transition-colors",
+              "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               active
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-surface-low hover:text-foreground"
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
-            <span className="flex items-center gap-2.5 truncate">
-              <Icon className="size-[18px] shrink-0" />
-              <span className="truncate">{item.title}</span>
-            </span>
-            {isAssistantLink ? (
-              <span className="size-2 shrink-0 rounded-full bg-coral" aria-hidden="true" />
-            ) : null}
-            {isNotificationsLink && unreadCount > 0 ? (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-surface-container px-1 font-mono text-[11px] text-foreground tabular-nums">
-                {unreadCount}
-              </span>
-            ) : null}
+            <Icon className="size-4 shrink-0" />
+            <span className="truncate">{item.title}</span>
           </Link>
         );
       })}
@@ -131,109 +116,78 @@ export function PortalShell({ portalKey, children }: PortalShellProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-surface text-foreground lg:flex-row">
-      {/* Persistent Left Sidebar matching Stitch Portal Shell */}
-      <aside className="hidden justify-between border-r border-border bg-surface-lowest lg:flex lg:w-64 lg:shrink-0 lg:flex-col">
-        <div className="flex flex-col gap-6 p-6">
-          {/* Brand Mark */}
-          <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="flex size-8 items-center justify-center rounded-sm bg-primary text-primary-foreground">
-                <Zap className="size-[18px]" />
+      {/* Clean, focused Left Sidebar */}
+      <aside className="hidden justify-between border-r border-border bg-surface-lowest lg:flex lg:w-60 lg:shrink-0 lg:flex-col">
+        <div className="flex flex-col gap-6 p-5">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <Zap className="size-4" />
+            </span>
+            <div className="leading-tight">
+              <span className="block font-heading text-base font-semibold tracking-tight">
+                ResolveAI
               </span>
-              <span className="font-heading text-base font-semibold tracking-tight">ResolveAI</span>
-            </Link>
-            <span className="rounded-sm border border-border bg-surface-low px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-              v1.0
-            </span>
-          </div>
-
-          {/* 3-Portal Switcher */}
-          <div className="flex flex-col gap-1.5">
-            <span className="px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Portal
-            </span>
-            <nav
-              aria-label="Portal switcher"
-              className="grid grid-cols-3 gap-1 rounded-sm border border-border bg-surface-low p-1"
-            >
-              {PORTAL_LIST.map((entry) => {
-                const isCurrentPortal = entry.key === portalKey;
-                const shortName = entry.key === "support" ? "Support" : entry.shortLabel;
-                return (
-                  <Link
-                    key={entry.key}
-                    href={entry.basePath}
-                    className={cn(
-                      "rounded-sm px-1.5 py-1 text-center text-[11px] font-semibold transition-colors",
-                      isCurrentPortal
-                        ? "border border-border bg-surface-lowest text-foreground"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {shortName}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
+              <span className="block text-[11px] text-muted-foreground">{portal.label}</span>
+            </div>
+          </Link>
 
           {renderNavLinks()}
         </div>
 
-        {/* User Identity Footer */}
-        <div className="border-t border-border bg-surface-low p-4">
-          <div className="flex items-center gap-2.5">
-            <div
-              className={cn(
-                "flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                portalKey === "support"
-                  ? "bg-coral text-coral-foreground"
-                  : "bg-primary text-primary-foreground"
-              )}
-            >
+        {/* User Profile Footer */}
+        <div className="border-t border-border p-4">
+          <Link
+            href={`${portal.basePath}/profile`}
+            className="flex items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-muted"
+          >
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
               {PORTAL_AVATAR_INITIALS[portalKey]}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold">{portal.userPreviewName}</p>
-              <p className="truncate text-xs text-muted-foreground">{portal.userPreviewRole}</p>
+              <p className="truncate text-xs font-semibold">{portal.userPreviewName}</p>
+              <p className="truncate text-[11px] text-muted-foreground">{portal.userPreviewRole}</p>
             </div>
-            <Link
-              href="/login"
-              title="Sign Out / Switch Role"
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <ChevronsUpDown className="size-4" />
-            </Link>
-          </div>
+          </Link>
         </div>
       </aside>
 
-      {/* Main Workspace Column */}
+      {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-border bg-surface-lowest px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-surface-lowest/95 px-4 py-2.5 backdrop-blur-sm sm:px-6">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-              className="inline-flex size-9 items-center justify-center rounded-sm border border-border bg-surface-lowest text-foreground lg:hidden"
+              className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-surface-lowest text-foreground lg:hidden"
             >
               {mobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
-            <div className="flex items-center gap-2.5">
-              <span className="font-heading text-sm font-semibold lg:hidden">ResolveAI</span>
-              <span className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-surface-low px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
-                <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                <span>
-                  {portalKey === "employee"
-                    ? "AI Agent ready"
-                    : portalKey === "support"
-                      ? "SLA Healthy"
-                      : "Gemini 2.5 Flash"}
-                </span>
-              </span>
-            </div>
+            <span className="font-heading text-sm font-semibold lg:hidden">ResolveAI</span>
+
+            {/* Unobtrusive role switcher dropdown for previewing portals */}
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    aria-label="Switch portal view"
+                    className="gap-1.5 text-xs"
+                  />
+                }
+              >
+                <span>View: {portal.shortLabel}</span>
+                <ChevronDown className="size-3.5 text-muted-foreground" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-44">
+                {PORTAL_LIST.map((entry) => (
+                  <DropdownMenuItem key={entry.key} render={<Link href={entry.basePath} />}>
+                    <span>{entry.label}</span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           <div className="flex items-center gap-2">
@@ -242,56 +196,31 @@ export function PortalShell({ portalKey, children }: PortalShellProps) {
               aria-label="Notifications"
               className={cn(
                 buttonVariants({ variant: "outline", size: "icon-sm" }),
-                "relative rounded-sm"
+                "relative rounded-lg"
               )}
             >
               <Bell className="size-4" />
               {unreadCount > 0 ? (
-                <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-coral text-[10px] font-semibold text-coral-foreground">
+                <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
                   {unreadCount}
                 </span>
               ) : null}
             </Link>
             <ThemeControls />
-            <Link
-              href="/login"
-              className={buttonVariants({
-                variant: "outline",
-                size: "sm",
-                className: "rounded-sm",
-              })}
-            >
+            <Link href="/login" className={buttonVariants({ variant: "ghost", size: "sm" })}>
               <LogOut className="size-3.5" />
               <span className="hidden sm:inline">Sign Out</span>
             </Link>
           </div>
         </header>
 
-        {/* Mobile Drawer */}
         {mobileMenuOpen ? (
-          <div className="border-b border-border bg-surface-lowest px-4 py-4 lg:hidden">
-            <div className="mb-3 grid grid-cols-3 gap-1 rounded-sm border border-border bg-surface-low p-1">
-              {PORTAL_LIST.map((entry) => (
-                <Link
-                  key={entry.key}
-                  href={entry.basePath}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={cn(
-                    "rounded-sm py-1 text-center text-xs font-semibold",
-                    entry.key === portalKey
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground"
-                  )}
-                >
-                  {entry.key === "support" ? "Support" : entry.shortLabel}
-                </Link>
-              ))}
-            </div>
+          <div className="border-b border-border bg-surface-lowest px-4 py-3 lg:hidden">
             {renderNavLinks(() => setMobileMenuOpen(false))}
           </div>
         ) : null}
 
-        <main className="mx-auto w-full max-w-[1280px] flex-1 p-4 sm:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">{children}</main>
       </div>
     </div>
   );
