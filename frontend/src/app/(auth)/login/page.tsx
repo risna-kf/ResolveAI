@@ -1,11 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Lock, Sparkles } from "lucide-react";
+import { Eye, EyeOff, Lock } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { ThemeControls } from "@/components/layout/theme-controls";
+import { AuthShell } from "@/components/layout/auth-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +16,9 @@ import { Label } from "@/components/ui/label";
 import { loginSchema, type LoginInput } from "@/features/auth/schemas";
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
+
   const {
     register,
     handleSubmit,
@@ -28,106 +33,129 @@ export default function LoginPage() {
 
   const onSubmit = (values: LoginInput) => {
     toast.info("Authentication preview", {
-      description: `Supabase Auth will verify ${values.email} in Phase 04.`,
+      description: `Supabase Auth & FastAPI RBAC will verify ${values.email} in Phase 04.`,
     });
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <header className="border-b">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2 font-semibold">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Sparkles className="size-4" />
-            </span>
-            <span>ResolveAI</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <Link href="/" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-              <ArrowLeft className="size-4" />
-              <span>Back to Home</span>
-            </Link>
-            <ThemeControls />
+    <AuthShell>
+      <Card className="w-full max-w-md">
+        <CardHeader className="space-y-2">
+          <div className="flex items-center justify-between">
+            <Badge variant="secondary">Enterprise Sign In</Badge>
+            <Lock className="size-4 text-muted-foreground" />
           </div>
-        </div>
-      </header>
+          <CardTitle className="text-2xl">
+            <h1>Sign in to ResolveAI</h1>
+          </CardTitle>
+          <CardDescription>
+            Invitation-only organisational access. Roles are verified by FastAPI and Supabase in
+            production.
+          </CardDescription>
+        </CardHeader>
 
-      <main className="flex flex-1 items-center justify-center px-4 py-12">
-        <Card className="w-full max-w-md">
-          <CardHeader className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Badge variant="secondary">Auth Preview</Badge>
-              <Lock className="size-4 text-muted-foreground" />
+        <CardContent className="space-y-6">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+            <div className="space-y-2">
+              <Label htmlFor="email">Work Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="alex.rivera@company.com"
+                aria-invalid={Boolean(errors.email)}
+                {...register("email")}
+              />
+              {errors.email ? (
+                <p className="text-xs text-destructive">{errors.email.message}</p>
+              ) : null}
             </div>
-            <CardTitle className="text-2xl">
-              <h1>Sign in to ResolveAI</h1>
-            </CardTitle>
-            <CardDescription>
-              Preview form validation with React Hook Form and Zod. Role-based Supabase Auth will be
-              connected in Phase 04.
-            </CardDescription>
-          </CardHeader>
 
-          <CardContent className="space-y-6">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-              <div className="space-y-2">
-                <Label htmlFor="email">Corporate Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="alex.rivera@company.com"
-                  aria-invalid={Boolean(errors.email)}
-                  {...register("email")}
-                />
-                {errors.email ? (
-                  <p className="text-xs text-destructive">{errors.email.message}</p>
-                ) : null}
-              </div>
-
-              <div className="space-y-2">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
                 <Label htmlFor="password">Password</Label>
+                <Link
+                  href="/forgot-password"
+                  className="text-xs text-primary underline-offset-4 hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+              <div className="relative">
                 <Input
                   id="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
+                  className="pr-9"
                   aria-invalid={Boolean(errors.password)}
                   {...register("password")}
                 />
-                {errors.password ? (
-                  <p className="text-xs text-destructive">{errors.password.message}</p>
-                ) : null}
-              </div>
-
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
-                Preview Sign In
-              </Button>
-            </form>
-
-            <div className="space-y-2 border-t pt-4">
-              <p className="text-xs font-medium text-muted-foreground">
-                Quick preview access (no auth guard yet)
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                <Link
-                  href="/employee"
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
-                  Employee
-                </Link>
-                <Link
-                  href="/support"
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  Support
-                </Link>
-                <Link href="/admin" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  Admin
-                </Link>
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
               </div>
+              {errors.password ? (
+                <p className="text-xs text-destructive">{errors.password.message}</p>
+              ) : null}
             </div>
-          </CardContent>
-        </Card>
-      </main>
-    </div>
+
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              Sign In
+            </Button>
+          </form>
+
+          <div className="space-y-3 border-t pt-4">
+            <div className="space-y-1">
+              <p className="text-xs font-medium">Development Demo Role Selector</p>
+              <p className="text-[11px] text-muted-foreground">
+                Temporary preview shortcut. Public users cannot choose privileged roles in
+                production.
+              </p>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => router.push("/employee")}
+              >
+                Employee
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => router.push("/support")}
+              >
+                IT Support
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => router.push("/admin")}
+              >
+                Admin
+              </Button>
+            </div>
+            <div className="flex items-center justify-between pt-1 text-xs text-muted-foreground">
+              <Link href="/accept-invitation" className="hover:text-foreground hover:underline">
+                Accept invitation
+              </Link>
+              <Link
+                href="/403"
+                className={buttonVariants({ variant: "link", size: "xs", className: "px-0" })}
+              >
+                Preview 403 Denied
+              </Link>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </AuthShell>
   );
 }

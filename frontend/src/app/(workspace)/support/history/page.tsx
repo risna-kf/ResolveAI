@@ -1,17 +1,27 @@
-import { FeaturePlaceholder } from "@/components/shared/feature-placeholder";
+import { IllustrativeBanner } from "@/components/shared/illustrative-banner";
+import { PageHeader } from "@/components/shared/page-header";
+import { TicketListView } from "@/features/tickets/components/ticket-list-view";
+import { DEMO_TICKETS } from "@/mocks/resolveai-data";
 
 export default function SupportHistoryPage() {
+  const closedTickets = DEMO_TICKETS.filter(
+    (ticket) => ticket.status === "Resolved" || ticket.status === "Closed"
+  );
+
   return (
-    <FeaturePlaceholder
-      portalLabel="IT Support Portal"
-      title="Resolution History"
-      description="Review closed tickets, root causes, and candidate articles for the knowledge base."
-      plannedCapabilities={[
-        "Searchable archive of resolved incidents",
-        "Promote recurring resolutions into published KB articles",
-        "Post-incident satisfaction and turnaround metrics",
-        "Exportable incident summaries",
-      ]}
-    />
+    <div className="space-y-6">
+      <PageHeader
+        badge="IT Support Portal"
+        title="Resolution History"
+        description="Review completed incidents, root causes, and resolution summaries."
+      />
+      <IllustrativeBanner />
+      <TicketListView
+        tickets={closedTickets}
+        portalRole="support"
+        basePath="/support"
+        heading="Completed Tickets"
+      />
+    </div>
   );
 }

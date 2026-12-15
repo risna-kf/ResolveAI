@@ -9,14 +9,20 @@ export interface NavItem {
     | "bot"
     | "ticket"
     | "book-open"
+    | "bell"
     | "user"
     | "inbox"
     | "user-check"
     | "history"
     | "users"
+    | "building"
+    | "layers"
     | "bar-chart"
     | "sliders"
-    | "shield-check";
+    | "workflow"
+    | "sparkles"
+    | "shield-check"
+    | "settings";
 }
 
 export interface PortalConfig {
@@ -25,6 +31,8 @@ export interface PortalConfig {
   shortLabel: string;
   basePath: string;
   description: string;
+  userPreviewName: string;
+  userPreviewRole: string;
   navItems: NavItem[];
 }
 
@@ -34,7 +42,9 @@ export const PORTAL_CONFIGS: Record<PortalKey, PortalConfig> = {
     label: "Employee Portal",
     shortLabel: "Employee",
     basePath: "/employee",
-    description: "AI self-service, support requests, and knowledge search.",
+    description: "AI self-service, support requests, and authorised IT knowledge.",
+    userPreviewName: "Alex Rivera",
+    userPreviewRole: "Employee • Product Design",
     navItems: [
       {
         title: "Dashboard",
@@ -45,7 +55,7 @@ export const PORTAL_CONFIGS: Record<PortalKey, PortalConfig> = {
       {
         title: "AI Assistant",
         href: "/employee/assistant",
-        description: "Chat with the ResolveAI troubleshooting assistant",
+        description: "Chat with ResolveAI troubleshooting assistant",
         icon: "bot",
       },
       {
@@ -55,13 +65,19 @@ export const PORTAL_CONFIGS: Record<PortalKey, PortalConfig> = {
         icon: "ticket",
       },
       {
-        title: "Knowledge Search",
+        title: "Knowledge Base",
         href: "/employee/knowledge",
         description: "Search internal IT runbooks and FAQs",
         icon: "book-open",
       },
       {
-        title: "Profile",
+        title: "Notifications",
+        href: "/employee/notifications",
+        description: "Assignment and resolution alerts",
+        icon: "bell",
+      },
+      {
+        title: "My Profile",
         href: "/employee/profile",
         description: "Account and notification preferences",
         icon: "user",
@@ -73,18 +89,20 @@ export const PORTAL_CONFIGS: Record<PortalKey, PortalConfig> = {
     label: "IT Support Portal",
     shortLabel: "IT Support",
     basePath: "/support",
-    description: "Triage incoming tickets, manage queues, and review resolutions.",
+    description: "Triage incoming tickets, manage queues, and resolve incidents.",
+    userPreviewName: "Priya Nair",
+    userPreviewRole: "IT Support Engineer",
     navItems: [
       {
         title: "Dashboard",
         href: "/support",
-        description: "Queue metrics and SLA health",
+        description: "Workload metrics and priority queue",
         icon: "layout-dashboard",
       },
       {
         title: "Ticket Queue",
         href: "/support/tickets",
-        description: "Unassigned and incoming support requests",
+        description: "Permitted incoming support requests",
         icon: "inbox",
       },
       {
@@ -96,13 +114,25 @@ export const PORTAL_CONFIGS: Record<PortalKey, PortalConfig> = {
       {
         title: "Resolution History",
         href: "/support/history",
-        description: "Previously closed incidents and outcomes",
+        description: "Previously completed incidents",
         icon: "history",
       },
       {
-        title: "Profile",
+        title: "Knowledge Base",
+        href: "/support/knowledge",
+        description: "Approved troubleshooting documentation",
+        icon: "book-open",
+      },
+      {
+        title: "Notifications",
+        href: "/support/notifications",
+        description: "Assignment and escalation alerts",
+        icon: "bell",
+      },
+      {
+        title: "My Profile",
         href: "/support/profile",
-        description: "Engineer schedule and escalation settings",
+        description: "Engineer details and preferences",
         icon: "user",
       },
     ],
@@ -112,43 +142,81 @@ export const PORTAL_CONFIGS: Record<PortalKey, PortalConfig> = {
     label: "Administrator Portal",
     shortLabel: "Admin",
     basePath: "/admin",
-    description: "Manage users, knowledge sources, analytics, AI rules, and audit logs.",
+    description: "Enterprise knowledge, permissions, AI reliability, and oversight.",
+    userPreviewName: "Elena Rostova",
+    userPreviewRole: "Administrator",
     navItems: [
       {
         title: "Dashboard",
         href: "/admin",
-        description: "Platform-wide operational overview",
+        description: "Organisation-wide operational overview",
         icon: "layout-dashboard",
       },
       {
-        title: "User Management",
+        title: "Users & Roles",
         href: "/admin/users",
-        description: "Roles, access control, and team directories",
+        description: "Manage organisational accounts",
         icon: "users",
+      },
+      {
+        title: "Departments & Teams",
+        href: "/admin/teams",
+        description: "Manage support team structure",
+        icon: "building",
+      },
+      {
+        title: "All Tickets",
+        href: "/admin/tickets",
+        description: "Monitor support operations",
+        icon: "layers",
       },
       {
         title: "Knowledge Base",
         href: "/admin/knowledge",
-        description: "Manage indexed articles and RAG documents",
+        description: "Manage enterprise RAG documents",
         icon: "book-open",
+      },
+      {
+        title: "AI Configuration",
+        href: "/admin/ai-settings",
+        description: "Configure assistant behaviour",
+        icon: "sliders",
+      },
+      {
+        title: "Agent Workflows",
+        href: "/admin/workflows",
+        description: "Monitor LangGraph AI automation",
+        icon: "workflow",
+      },
+      {
+        title: "AI Evaluation",
+        href: "/admin/evaluation",
+        description: "Measure AI reliability and Recall@5",
+        icon: "sparkles",
       },
       {
         title: "Analytics",
         href: "/admin/analytics",
-        description: "Resolution rates, deflection, and SLA trends",
+        description: "Support and business insights",
         icon: "bar-chart",
-      },
-      {
-        title: "AI Settings",
-        href: "/admin/ai-settings",
-        description: "Model routing, confidence thresholds, and prompts",
-        icon: "sliders",
       },
       {
         title: "Audit Logs",
         href: "/admin/audit-logs",
-        description: "Security and administrative activity trail",
+        description: "Track important system actions",
         icon: "shield-check",
+      },
+      {
+        title: "Settings",
+        href: "/admin/settings",
+        description: "Organisation configuration",
+        icon: "settings",
+      },
+      {
+        title: "Notifications",
+        href: "/admin/notifications",
+        description: "System and indexing alerts",
+        icon: "bell",
       },
     ],
   },

@@ -1,17 +1,19 @@
-import { FeaturePlaceholder } from "@/components/shared/feature-placeholder";
+import { IllustrativeBanner } from "@/components/shared/illustrative-banner";
+import { PageHeader } from "@/components/shared/page-header";
+import { AdminCharts } from "@/features/analytics/components/admin-charts";
+import { SupportCharts } from "@/features/analytics/components/support-charts";
 
 export default function AdminAnalyticsPage() {
   return (
-    <FeaturePlaceholder
-      portalLabel="Administrator Portal"
-      title="Analytics"
-      description="Evaluate AI deflection, resolution times, and ticket volume trends with Recharts."
-      plannedCapabilities={[
-        "Interactive Recharts visualizations for ticket volume and SLA adherence",
-        "AI resolution vs. human escalation breakdown",
-        "Top recurring incident categories and knowledge gaps",
-        "Date-range and department filtering",
-      ]}
-    />
+    <div className="space-y-6">
+      <PageHeader
+        badge="Administrator Portal"
+        title="Enterprise Analytics"
+        description="Support volume trends, issue category breakdown, and team resolution insights."
+      />
+      <IllustrativeBanner message="Charts display illustrative dataset values from the UI specification until backend analytics queries are connected." />
+      <AdminCharts />
+      <SupportCharts />
+    </div>
   );
 }

@@ -1,17 +1,17 @@
-import { FeaturePlaceholder } from "@/components/shared/feature-placeholder";
+import { IllustrativeBanner } from "@/components/shared/illustrative-banner";
+import { PageHeader } from "@/components/shared/page-header";
+import { KnowledgeBaseView } from "@/features/knowledge/components/knowledge-base-view";
 
 export default function EmployeeKnowledgePage() {
   return (
-    <FeaturePlaceholder
-      portalLabel="Employee Portal"
-      title="Knowledge Search"
-      description="Search verified IT guides, onboarding checklists, and self-service runbooks."
-      plannedCapabilities={[
-        "Semantic search across internal IT documentation",
-        "Category filtering for VPN, SSO, hardware, and software",
-        "Helpful/unhelpful feedback signals for knowledge curation",
-        "Direct link to escalate unresolved guides into tickets",
-      ]}
-    />
+    <div className="space-y-6">
+      <PageHeader
+        badge="Employee Portal • Read-Only"
+        title="Knowledge Base"
+        description="Search and read authorised enterprise IT troubleshooting documentation."
+      />
+      <IllustrativeBanner message="Employees have read-only access to approved organisational knowledge. Document uploads and indexing are governed by Administrators." />
+      <KnowledgeBaseView basePath="/employee" />
+    </div>
   );
 }

@@ -6,8 +6,9 @@ describe("createTicketSchema", () => {
     const result = createTicketSchema.safeParse({
       title: "Unable to connect to corporate VPN",
       description: "VPN client times out with error 809 after password rotation.",
-      category: "network",
-      priority: "high",
+      category: "Network",
+      priority: "High",
+      preferredContact: "In-App Portal",
     });
 
     expect(result.success).toBe(true);
@@ -17,8 +18,8 @@ describe("createTicketSchema", () => {
     const result = createTicketSchema.safeParse({
       title: "VPN",
       description: "Broken",
-      category: "network",
-      priority: "medium",
+      category: "Network",
+      priority: "Medium",
     });
 
     expect(result.success).toBe(false);
@@ -29,12 +30,12 @@ describe("createTicketSchema", () => {
     }
   });
 
-  it("rejects unsupported ticket priorities", () => {
+  it("rejects unsupported ticket priorities and categories", () => {
     const result = createTicketSchema.safeParse({
       title: "Laptop battery drains rapidly",
       description: "Battery drops from 100% to 15% within 30 minutes of unplugged use.",
-      category: "hardware",
-      priority: "critical",
+      category: "Hardware",
+      priority: "Urgent",
     });
 
     expect(result.success).toBe(false);
